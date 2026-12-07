@@ -1,0 +1,40 @@
+name: Publish Astra Bot Docker Image
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "bot/**"
+      - "assets/png/**"
+      - "Dockerfile"
+      - ".dockerignore"
+      - ".github/workflows/docker-publish.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry (GHCR)
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Build, self-check, test, and push image
+        run: |
+          IMAGE="ghcr.io/tkodcumpeg4/astra-bot"
+          docker build \
+            --label "org.opencontainers.image.source=https://github.com/tkodcumpeg4/astra" \
+            --label "org.opencontainers.image.revision=${{ github.sha }}" \
+            -t "${IMAGE}:latest" \
+            -t "${IMAGE}:${GITHUB_SHA::7}" \
+            .
+          docker run --rm "${IMAGE}:latest" python -m unittest discover -s bot/tests -v
+          docker push "${IMAGE}:latest"
+          docker push "${IMAGE}:${GITHUB_SHA::7}"

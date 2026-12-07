@@ -1,4 +1,4 @@
-# Zorven Apps Deployment Manifest — Astra Discord Bot
+# Zorven Apps Deployment Manifest — Astra Discord Bot (Hosted / Registry Profile)
 # Deploy: zorven deploy --wait
 name: astra-bot
 
@@ -8,11 +8,7 @@ restart_policy: always
 
 services:
   - name: bot
-    git:
-      url: https://github.com/tkodcumpeg4/astra.git
-      ref: main
-      dockerfile: Dockerfile
-      context: .
+    image: ghcr.io/tkodcumpeg4/astra-bot:latest
 
     env:
       DISCORD_TOKEN: "{{secret:DISCORD_TOKEN}}"
