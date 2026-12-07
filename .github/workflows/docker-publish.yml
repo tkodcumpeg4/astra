@@ -21,20 +21,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Log in to GitHub Container Registry (GHCR)
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
-      - name: Build, self-check, test, and push image
+      - name: Build and run unit tests
         run: |
-          IMAGE="ghcr.io/tkodcumpeg4/astra-bot"
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
           docker build \
-            --label "org.opencontainers.image.source=https://github.com/tkodcumpeg4/astra" \
-            --label "org.opencontainers.image.revision=${{ github.sha }}" \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
             -t "${IMAGE}:latest" \
             -t "${IMAGE}:${GITHUB_SHA::7}" \
             .
           docker run --rm "${IMAGE}:latest" python -m unittest discover -s bot/tests -v
+
+      - name: Push image to GHCR
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
           docker push "${IMAGE}:latest"
           docker push "${IMAGE}:${GITHUB_SHA::7}"

@@ -8,7 +8,7 @@ restart_policy: always
 
 services:
   - name: bot
-    image: ghcr.io/tkodcumpeg4/astra-bot:latest
+    image: ghcr.io/tkodcumpeg4/astra:latest
 
     env:
       DISCORD_TOKEN: "{{secret:DISCORD_TOKEN}}"
