@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Astra Bot — Gizlilik Politikası / Privacy Policy</title>
+  <link rel="canonical" href="https://astra.zorven.app/privacy.html" />
+  <link rel="icon" type="image/png" href="assets/png/monolith_dark/1x1_botanical_bust.png" />
+  <style>
+    @font-face {
+      font-family: 'Plus Jakarta Sans';
+      font-style: normal;
+      font-weight: 400 800;
+      font-display: swap;
+      src: url('assets/fonts/PlusJakartaSans-latin-ext.woff2') format('woff2');
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    }
+    @font-face {
+      font-family: 'Plus Jakarta Sans';
+      font-style: normal;
+      font-weight: 400 800;
+      font-display: swap;
+      src: url('assets/fonts/PlusJakartaSans-latin.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: 'JetBrains Mono';
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url('assets/fonts/JetBrainsMono-latin-ext.woff2') format('woff2');
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    }
+    @font-face {
+      font-family: 'JetBrains Mono';
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url('assets/fonts/JetBrainsMono-latin.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: 'Plus Jakarta Sans Fallback';
+      src: local('Arial'), local('Liberation Sans'), local('Helvetica');
+      size-adjust: 103.96%;
+      ascent-override: 99.84%;
+      descent-override: 21.35%;
+      line-gap-override: 0%;
+    }
+    @font-face {
+      font-family: 'JetBrains Mono Fallback';
+      src: local('Courier New'), local('Liberation Mono'), local('Menlo');
+      size-adjust: 100%;
+      ascent-override: 102.02%;
+      descent-override: 30%;
+      line-gap-override: 0%;
+    }
+    :root {
+      --bg-page: #08090d;
+      --bg-panel: #10131b;
+      --bg-card: #161a26;
+      --border: #252c3f;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #cbd5e1;
+      --accent-soft: rgba(148, 163, 184, 0.14);
+      --font-sans: 'Plus Jakarta Sans', 'Plus Jakarta Sans Fallback', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'JetBrains Mono Fallback', monospace;
+    }
+    * { box-sizing: border-box; }
+    [id] { scroll-margin-top: 88px; }
+    :focus-visible { outline: 2px solid #f8fafc; outline-offset: 2px; border-radius: 6px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+    code, pre { font-family: var(--font-mono); }
+    a { color: #e2e8f0; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .top-nav {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(8, 9, 13, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1120px; margin: 0 auto; padding: 12px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .nav-brand {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-family: var(--font-sans); font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em;
+      color: #fff; text-decoration: none; flex: none;
+    }
+    .nav-brand:hover { text-decoration: none; }
+    .brand-tag {
+      font-family: var(--font-mono); font-size: 0.56rem; font-weight: 600;
+      letter-spacing: 0.08em; color: var(--text-muted);
+      background: transparent; border: 0; padding: 0;
+      margin-left: -4px; transform: translateY(-6px); line-height: 1;
+    }
+    .nav-brand img {
+      width: 34px; height: 34px; border-radius: 7px; border: 1px solid var(--border); image-rendering: pixelated;
+    }
+    .nav-links { display: flex; align-items: center; gap: 8px; }
+    .nav-link {
+      padding: 6px 12px; border-radius: 8px; border: 1px solid transparent;
+      font-size: 0.86rem; font-weight: 500; color: var(--text-muted); transition: 0.15s; white-space: nowrap;
+    }
+    .nav-link:hover { color: #fff; background: var(--bg-card); text-decoration: none; }
+    .nav-link.active { color: #fff; border-color: var(--accent); background: var(--accent-soft); }
+    .nav-burger {
+      display: none; width: 40px; height: 40px; padding: 0;
+      border-radius: 9px; border: 1px solid var(--border);
+      background: var(--bg-card); color: #fff;
+      align-items: center; justify-content: center; flex-direction: column; gap: 5px;
+      cursor: pointer; flex: none;
+    }
+    .nav-burger span {
+      display: block; width: 18px; height: 1.8px; border-radius: 2px;
+      background: #f8fafc; transition: transform 0.18s ease, opacity 0.18s ease;
+    }
+    body.nav-open .nav-burger span:nth-child(1) { transform: translateY(6.8px) rotate(45deg); }
+    body.nav-open .nav-burger span:nth-child(2) { opacity: 0; }
+    body.nav-open .nav-burger span:nth-child(3) { transform: translateY(-6.8px) rotate(-45deg); }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 34px 24px 64px; }
+    .doc-header {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 26px 28px; margin-bottom: 24px;
+    }
+    .doc-header h1 {
+      margin: 0 0 8px; font-family: var(--font-sans); font-size: clamp(1.45rem, 5vw, 2rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15;
+    }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.74rem; padding: 4px 10px; border-radius: 999px;
+      background: var(--bg-card); border: 1px solid var(--border); color: var(--accent);
+    }
+
+    .bilingual-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 20px;
+    }
+    @media (max-width: 860px) { .bilingual-grid { grid-template-columns: minmax(0, 1fr); } }
+    .policy-card {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; padding: 24px; min-width: 0; word-break: break-word;
+    }
+    .policy-card h2 {
+      margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+      font-family: var(--font-sans); font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; color: #fff;
+    }
+    .policy-card h3 {
+      margin: 18px 0 6px; font-family: var(--font-sans); font-size: 0.98rem; font-weight: 700; letter-spacing: -0.015em; color: #e2e8f0;
+    }
+    .policy-card p, .policy-card li {
+      font-size: 0.84rem; color: var(--text-muted); margin: 6px 0;
+    }
+    .policy-card ul { padding-left: 18px; }
+
+    .site-footer {
+      margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      font-size: 0.78rem; color: var(--text-muted);
+    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 16px; }
+
+    @media (max-width: 900px) {
+      .nav-inner { padding: 10px 16px; }
+      .nav-burger { display: inline-flex; }
+      .nav-links {
+        display: none;
+        position: absolute; top: 100%; left: 0; right: 0;
+        flex-direction: column; align-items: stretch; gap: 4px;
+        padding: 12px 16px 16px;
+        background: rgba(10, 12, 18, 0.98);
+        backdrop-filter: blur(16px);
+        border-bottom: 1px solid var(--border);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.65);
+        max-height: calc(100dvh - 60px);
+        overflow-y: auto;
+      }
+      body.nav-open .nav-links { display: flex; }
+      .nav-link { padding: 11px 12px; font-size: 0.93rem; min-height: 44px; display: flex; align-items: center; }
+    }
+    @media (max-width: 640px) {
+      .container { padding: 20px 16px 48px; }
+      .doc-header { padding: 18px 16px; margin-bottom: 16px; }
+      .policy-card { padding: 18px 16px; }
+      .policy-card h2 { font-size: 1.12rem; }
+      .site-footer { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="top-nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="index.html">
+        <img src="assets/png/monolith_dark/1x1_botanical_bust.png" alt="Astra Emblem" />
+        <span>Astra</span>
+        <span class="brand-tag">COMMUNITY</span>
+      </a>
+      <div class="nav-links">
+        <a class="nav-link" href="index.html">Ana Sayfa</a>
+        <a class="nav-link" href="bot.html">Astra Bot</a>
+        <a class="nav-link" href="brand.html">Marka Kiti</a>
+        <a class="nav-link" href="terms.html">Hizmet Koşulları</a>
+        <a class="nav-link active" href="privacy.html">Gizlilik Politikası</a>
+        <a class="nav-link" href="https://github.com/tkodcumpeg4/astra" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <button class="nav-burger" type="button" data-nav-toggle aria-expanded="false" aria-label="Menüyü aç veya kapat">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="doc-header">
+      <h1>Gizlilik Politikası / Privacy Policy</h1>
+      <p style="margin:0; color:var(--text-muted); font-size:0.86rem;">
+        <strong>astra</strong> Discord botunun işlediği verileri, ayrıcalıklı izin (<code>Server Members</code> &amp; <code>Message Content Intent</code>) kullanım sınırlarını ve veri silme haklarını açıklar.
+      </p>
+      <div class="meta-row">
+        <span class="badge">Uygulama: astra</span>
+        <span class="badge">Domain: astra.zorven.app</span>
+        <span class="badge">GitHub: tkodcumpeg4/astra</span>
+        <span class="badge">Son Güncelleme: 21 Kasım 2026</span>
+      </div>
+    </section>
+
+    <div class="bilingual-grid">
+      <article class="policy-card" lang="tr">
+        <h2>Türkçe — Gizlilik Politikası</h2>
+
+        <h3>1. İşlenen Veriler (En Az Veri İlkesi)</h3>
+        <p>Bot yalnızca sunucu kurulumu ve topluluk yönetimi için zorunlu olan verileri yerel SQLite veritabanında saklar:</p>
+        <ul>
+          <li><strong>Sunucu Yapılandırması:</strong> <code>guild_id</code>, seçilen şablon (<code>preset</code>), dil, güvenlik seviyesi, kanal stili, marka teması ve aktif modül bayrakları.</li>
+          <li><strong>İdempotent Kurulum Haritası:</strong> Botun oluşturduğu rol, kategori, kanal ve panel mesajı Discord ID'leri (<code>provisioned_entities</code>).</li>
+          <li><strong>Topluluk İşlem Kayıtları:</strong> Açılan destek biletlerinin (<code>tickets</code>) meta verisi, moderasyon uyarı kayıtları (<code>warnings</code>), butonlu anket oyları (<code>polls</code>) ve geçici ses odası ID'leri.</li>
+        </ul>
+
+        <h3>2. Ayrıcalıklı Intent'lerin Kullanımı</h3>
+        <ul>
+          <li><strong>Server Members Intent:</strong> Yeni üye sunucuya katıldığında güvenlik ayarına göre <code>@Kayıtsız</code> veya <code>@Astra Üyesi</code> rolü vermek, karşılama kartı oluşturmak ve doğrulama kapısı geçişlerini yönetmek için kullanılır.</li>
+          <li><strong>Message Content Intent:</strong> Yalnızca aktif güvenlik seviyesinde anlık olarak bellek içinde davet linki / mention flood / spam denetimi yapmak ve silinen/düzenlenen mesaj olaylarını ilgili sunucunun kendi <code>#denetim-log</code> kanalına göndermek amacıyla kullanılır. <strong>Genel sohbet mesajları veritabanına kaydedilmez.</strong></li>
+        </ul>
+
+        <h3>3. Veri Paylaşımı ve Satışı</h3>
+        <p>Toplanan hiçbir Discord ID'si veya sunucu verisi üçüncü taraflara satılmaz, kiralanmaz, reklam veya yapay zekâ model eğitimi amacıyla paylaşılmaz.</p>
+
+        <h3>4. Veri Saklama ve Silme Hakkı</h3>
+        <p>Sunucu kurucusu <code>/kurulum-geri-al onay:True</code> komutunu çalıştırdığında sunucunun kurulum ve varlık kayıtları veritabanından silinir. Bot sunucudan çıkarıldığında veya talep edildiğinde ilgili veriler kalıcı olarak temizlenir.</p>
+      </article>
+
+      <article class="policy-card" lang="en">
+        <h2>English — Privacy Policy</h2>
+
+        <h3>1. Information We Store</h3>
+        <p>The <strong>astra</strong> Discord bot operates under strict data minimization and stores only metadata required for guild provisioning and serving:</p>
+        <ul>
+          <li><strong>Guild Configuration:</strong> Discord <code>guild_id</code>, chosen template preset, language, security level, channel style, Monolith theme key, and feature toggles.</li>
+          <li><strong>Idempotent Provisioning Map:</strong> Role, category, channel, and panel message Discord IDs created by the bot (<code>provisioned_entities</code>).</li>
+          <li><strong>Community Feature State:</strong> Support ticket channel metadata, staff-issued moderation warnings, live poll option vote tallies, and active temporary voice channel IDs.</li>
+        </ul>
+
+        <h3>2. Privileged Gateway Intents Disclosure</h3>
+        <ul>
+          <li><strong>Server Members Intent:</strong> Strictly used to assign onboarding roles (<code>Unverified</code> / <code>Astra Member</code>), post localized welcome embeds, and log member departures to the guild's own audit channel.</li>
+          <li><strong>Message Content Intent:</strong> Strictly processed transiently in memory for configurable Auto-Mod checks (unauthorized Discord invite filtering and flood detection) and forwarding edit/delete audit notifications to the guild's private <code>#audit-logs</code> channel. <strong>Regular chat messages are never logged to persistent storage or external databases.</strong></li>
+        </ul>
+
+        <h3>3. Data Sharing &amp; Third Parties</h3>
+        <p>We do <strong>not</strong> sell, rent, trade, or transfer any Discord user or guild data to third parties, advertisers, or analytics brokers.</p>
+
+        <h3>4. Data Retention &amp; Deletion Requests</h3>
+        <p>Guild provisioning records can be deleted immediately by the server founder via <code>/kurulum-geri-al onay:True</code>. Removal of warnings or ticket metadata can also be requested directly from maintainer <strong>tkod._</strong> via Astra Community support channels.</p>
+      </article>
+    </div>
+
+    <footer class="site-footer">
+      <div>© 2026 Astra Community · Data Controller: <strong>tkod._</strong></div>
+      <div class="footer-links">
+        <a href="index.html">Ana Sayfa</a>
+        <a href="bot.html">Astra Bot &amp; Portal</a>
+        <a href="brand.html">Marka Kiti</a>
+        <a href="terms.html">Hizmet Koşulları</a>
+        <a href="privacy.html">Gizlilik Politikası</a>
+        <a href="https://github.com/tkodcumpeg4/astra" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </footer>
+  </main>
+  <script src="assets/smooth-scroll.js" defer></script>
+</body>
+</html>

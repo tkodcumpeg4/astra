@@ -1,0 +1,29 @@
+# Secrets & Environment Variables
+.env
+.env.*
+!.env.example
+bot/.env
+bot/.env.*
+!bot/.env.example
+*.key
+*.pem
+
+# Runtime SQLite Databases
+*.db
+*.db-wal
+*.db-shm
+bot/data/*.db
+bot/data/*.db-wal
+bot/data/*.db-shm
+
+# Python Bytecode & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db

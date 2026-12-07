@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Astra Community — Geliştiriciler, Tasarımcılar &amp; Üreticiler Topluluğu</title>
+  <link rel="canonical" href="https://astra.zorven.app/" />
+  <meta name="description" content="Astra; yazılım geliştiricileri, yapay zekâ üreticileri, pixel artist'ler ve dijital tasarımcıların gürültüden uzak bir ortamda birlikte ürettiği bağımsız Discord topluluğudur." />
+  <link rel="icon" type="image/png" href="assets/png/monolith_dark/1x1_botanical_bust.png" />
+  <style>
+    @font-face {
+      font-family: 'Plus Jakarta Sans';
+      font-style: normal;
+      font-weight: 400 800;
+      font-display: swap;
+      src: url('assets/fonts/PlusJakartaSans-latin-ext.woff2') format('woff2');
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    }
+    @font-face {
+      font-family: 'Plus Jakarta Sans';
+      font-style: normal;
+      font-weight: 400 800;
+      font-display: swap;
+      src: url('assets/fonts/PlusJakartaSans-latin.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: 'JetBrains Mono';
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url('assets/fonts/JetBrainsMono-latin-ext.woff2') format('woff2');
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    }
+    @font-face {
+      font-family: 'JetBrains Mono';
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url('assets/fonts/JetBrainsMono-latin.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: 'Plus Jakarta Sans Fallback';
+      src: local('Arial'), local('Liberation Sans'), local('Helvetica');
+      size-adjust: 103.96%;
+      ascent-override: 99.84%;
+      descent-override: 21.35%;
+      line-gap-override: 0%;
+    }
+    @font-face {
+      font-family: 'JetBrains Mono Fallback';
+      src: local('Courier New'), local('Liberation Mono'), local('Menlo');
+      size-adjust: 100%;
+      ascent-override: 102.02%;
+      descent-override: 30%;
+      line-gap-override: 0%;
+    }
+
+    :root {
+      --bg: #07090e;
+      --bg-surface: #0d111b;
+      --bg-inset: #080b11;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --fg: #f8fafc;
+      --fg-secondary: #94a3b8;
+      --fg-muted: #64748b;
+      --silver: #cbd5e1;
+      --silver-soft: rgba(203, 213, 225, 0.12);
+      --font-sans: 'Plus Jakarta Sans', 'Plus Jakarta Sans Fallback', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'JetBrains Mono Fallback', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: auto; }
+    [id] { scroll-margin-top: 88px; }
+    :focus-visible { outline: 2px solid #f8fafc; outline-offset: 2px; border-radius: 6px; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+    code, pre { font-family: var(--font-mono); }
+    a { color: inherit; text-decoration: none; }
+
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+    /* Sticky Navbar */
+    .top-nav {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(7, 9, 14, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1160px; margin: 0 auto; padding: 12px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .nav-brand {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-weight: 800; font-size: 1.12rem; letter-spacing: -0.02em; color: #fff; flex: none;
+    }
+    .nav-brand img {
+      width: 32px; height: 32px; border-radius: 7px; border: 1px solid var(--border-strong); image-rendering: pixelated;
+    }
+    .brand-tag {
+      font-family: var(--font-mono); font-size: 0.56rem; font-weight: 600;
+      letter-spacing: 0.08em; color: var(--fg-secondary);
+      background: transparent; border: 0; padding: 0;
+      margin-left: -4px; transform: translateY(-6px); line-height: 1;
+    }
+    .nav-links {
+      display: flex; align-items: center; gap: 18px;
+      white-space: nowrap;
+    }
+    .nav-links a {
+      font-size: 0.87rem; font-weight: 500; color: var(--fg-secondary); transition: color 0.15s;
+    }
+    .nav-links a:hover { color: #fff; }
+    .nav-mobile-cta { display: none; }
+    .nav-cta {
+      display: inline-flex; align-items: center;
+      padding: 8px 15px; border-radius: 8px;
+      background: #f8fafc; color: #07090e;
+      font-size: 0.84rem; font-weight: 700; transition: opacity 0.15s; flex: none;
+    }
+    .nav-cta:hover { opacity: 0.9; }
+    .nav-burger {
+      display: none; width: 40px; height: 40px; padding: 0;
+      border-radius: 9px; border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.03); color: #fff;
+      align-items: center; justify-content: center; flex-direction: column; gap: 5px;
+      cursor: pointer; flex: none;
+    }
+    .nav-burger span {
+      display: block; width: 18px; height: 1.8px; border-radius: 2px;
+      background: #f8fafc; transition: transform 0.18s ease, opacity 0.18s ease;
+    }
+    body.nav-open .nav-burger span:nth-child(1) { transform: translateY(6.8px) rotate(45deg); }
+    body.nav-open .nav-burger span:nth-child(2) { opacity: 0; }
+    body.nav-open .nav-burger span:nth-child(3) { transform: translateY(-6.8px) rotate(-45deg); }
+
+    @media (max-width: 960px) {
+      .nav-inner { padding: 10px 16px; }
+      .nav-cta { display: none; }
+      .nav-burger { display: inline-flex; }
+      .nav-links {
+        display: none;
+        position: absolute; top: 100%; left: 0; right: 0;
+        flex-direction: column; align-items: stretch; gap: 4px;
+        padding: 12px 16px 16px;
+        background: rgba(9, 12, 19, 0.98);
+        backdrop-filter: blur(16px);
+        border-bottom: 1px solid var(--border-strong);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.65);
+        max-height: calc(100dvh - 60px);
+        overflow-y: auto;
+        white-space: normal;
+      }
+      body.nav-open .nav-links { display: flex; }
+      .nav-links a {
+        padding: 11px 12px; border-radius: 8px; font-size: 0.93rem;
+        min-height: 44px; display: flex; align-items: center;
+      }
+      .nav-links a:hover { background: rgba(255, 255, 255, 0.05); }
+      .nav-links a.nav-mobile-cta {
+        display: flex; justify-content: center; margin-top: 6px;
+        background: #f8fafc; color: #07090e; font-weight: 700;
+      }
+      .nav-links a.nav-mobile-cta:hover { background: #e2e8f0; color: #07090e; }
+    }
+
+    /* Hero */
+    .hero {
+      padding: 84px 0 64px;
+      max-width: 860px;
+    }
+    .hero h1 {
+      font-size: clamp(2.3rem, 5vw, 3.85rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.08;
+      margin-bottom: 20px;
+      color: #fff;
+    }
+    .hero-sub {
+      font-size: clamp(1rem, 1.35vw, 1.14rem);
+      color: var(--fg-secondary);
+      max-width: 680px;
+      margin-bottom: 28px;
+      line-height: 1.65;
+    }
+    .hero-actions {
+      display: flex; flex-wrap: wrap; gap: 12px;
+      margin-bottom: 28px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 11px 20px; border-radius: 9px;
+      font-family: var(--font-sans); font-size: 0.9rem; font-weight: 600;
+      border: 1px solid var(--border-strong); background: transparent; color: #fff;
+      cursor: pointer; transition: border-color 0.15s, background 0.15s;
+    }
+    .btn:hover { border-color: #fff; background: rgba(255, 255, 255, 0.04); }
+    .btn-primary {
+      background: #f8fafc; color: #07090e; border-color: #f8fafc; font-weight: 700;
+    }
+    .btn-primary:hover { background: #e2e8f0; border-color: #e2e8f0; }
+
+    .hero-facts {
+      display: flex; flex-wrap: wrap; gap: 10px 24px;
+      font-size: 0.84rem; color: var(--fg-muted);
+      padding-top: 20px; border-top: 1px solid var(--border);
+    }
+
+    /* Section Shell */
+    .section-wrap { padding: 64px 0; border-top: 1px solid var(--border); }
+    .section-header { max-width: 680px; margin-bottom: 34px; }
+    .section-header h2 {
+      font-size: clamp(1.65rem, 3vw, 2.25rem); font-weight: 800;
+      letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 10px; color: #fff;
+    }
+    .section-header p { color: var(--fg-secondary); font-size: 0.96rem; }
+
+    /* Interactive Discord Server Explorer (#sunucu) */
+    .discord-window {
+      display: grid;
+      grid-template-columns: 245px 1fr 215px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      overflow: hidden;
+      min-height: 410px;
+    }
+    @media (max-width: 960px) { .discord-window { grid-template-columns: 215px 1fr; } .dw-members { display: none; } }
+    @media (max-width: 720px) {
+      .discord-window { grid-template-columns: 1fr; min-height: 0; }
+      .dw-server-hdr, .dw-cat { display: none; }
+      .dw-sidebar {
+        flex-direction: row !important; align-items: center;
+        overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+        gap: 6px; padding: 10px 12px;
+        border-right: 0 !important; border-bottom: 1px solid var(--border);
+      }
+      .dw-sidebar::-webkit-scrollbar { display: none; }
+      .dw-ch-btn {
+        width: auto !important; flex: 0 0 auto; margin: 0 !important;
+        padding: 8px 12px !important; white-space: nowrap; min-height: 38px;
+        border: 1px solid var(--border) !important; background: rgba(255, 255, 255, 0.02);
+      }
+      .dw-ch-btn.active { border-color: var(--silver) !important; }
+    }
+
+    .dw-sidebar {
+      background: var(--bg-inset); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; min-width: 0;
+    }
+    .dw-server-hdr {
+      padding: 14px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.9rem;
+    }
+    .dw-server-hdr img { width: 24px; height: 24px; border-radius: 6px; image-rendering: pixelated; }
+    .dw-cat {
+      font-family: var(--font-mono); font-size: 0.67rem; font-weight: 700; letter-spacing: 0.05em;
+      color: var(--fg-muted); padding: 14px 14px 6px; text-transform: uppercase;
+    }
+    .dw-ch-btn {
+      width: calc(100% - 16px); margin: 2px 8px; padding: 8px 10px;
+      border: 0; border-radius: 7px; background: transparent; color: var(--fg-secondary);
+      font-family: var(--font-mono); font-size: 0.77rem; text-align: left; cursor: pointer;
+      display: flex; align-items: center; gap: 6px; transition: background 0.12s, color 0.12s;
+    }
+    .dw-ch-btn:hover { background: rgba(255, 255, 255, 0.05); color: #fff; }
+    .dw-ch-btn.active { background: var(--silver-soft); color: #fff; font-weight: 600; }
+
+    .dw-main { display: flex; flex-direction: column; background: var(--bg-surface); min-width: 0; }
+    .dw-main-hdr {
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    }
+    .dw-main-title { font-family: var(--font-mono); font-size: 0.86rem; font-weight: 700; color: #fff; }
+    .dw-main-topic { font-size: 0.8rem; color: var(--fg-secondary); }
+    .dw-feed { padding: 20px; display: flex; flex-direction: column; gap: 18px; flex: 1; overflow-y: auto; min-width: 0; }
+    .dw-msg { display: flex; gap: 12px; align-items: flex-start; min-width: 0; }
+    .dw-msg > div:last-child { min-width: 0; flex: 1; }
+    .dw-avatar {
+      width: 34px; height: 34px; border-radius: 999px; flex: none;
+      display: grid; place-items: center; font-weight: 700; font-size: 0.76rem;
+      background: #171e2f; border: 1px solid var(--border-strong); color: #fff; overflow: hidden;
+    }
+    .dw-avatar img { width: 100%; height: 100%; image-rendering: pixelated; }
+    .dw-author-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 4px; }
+    .dw-author { font-weight: 700; font-size: 0.88rem; }
+    .dw-role-badge {
+      font-family: var(--font-mono); font-size: 0.65rem; padding: 1px 6px; border-radius: 4px;
+      background: var(--silver-soft); color: var(--silver);
+    }
+    .dw-meta-tag { font-family: var(--font-mono); font-size: 0.7rem; color: var(--fg-muted); }
+    .dw-text { font-size: 0.89rem; color: #dbe4f0; line-height: 1.58; word-break: break-word; }
+    .dw-code {
+      margin-top: 8px; padding: 10px 12px; border-radius: 8px;
+      background: var(--bg-inset); border: 1px solid var(--border);
+      font-family: var(--font-mono); font-size: 0.77rem; color: #e2e8f0;
+      max-width: 100%; overflow-x: auto;
+    }
+    .dw-embed {
+      margin-top: 8px; padding: 12px 14px; border-radius: 8px;
+      background: var(--bg-inset); border-left: 3px solid var(--silver);
+      border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    }
+    .dw-embed-title { font-weight: 700; font-size: 0.88rem; margin-bottom: 4px; color: #fff; }
+    .dw-embed-desc { font-size: 0.82rem; color: var(--fg-secondary); margin-bottom: 10px; }
+    .dw-btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .dw-ui-btn {
+      font-family: var(--font-sans); font-size: 0.75rem; font-weight: 600;
+      padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border-strong);
+      background: #172033; color: #f8fafc;
+    }
+    .dw-ui-btn.green { background: rgba(34, 197, 94, 0.16); border-color: rgba(34, 197, 94, 0.42); }
+
+    .dw-members {
+      background: var(--bg-inset); border-left: 1px solid var(--border); padding: 14px;
+    }
+    .dw-member-grp {
+      font-family: var(--font-mono); font-size: 0.67rem; font-weight: 700; color: var(--fg-muted);
+      text-transform: uppercase; margin: 12px 0 6px;
+    }
+    .dw-member-item { font-size: 0.82rem; color: var(--fg-secondary); padding: 4px 0; }
+
+    /* Editorial 3-Column Steps (#nasil) — Hairline dividers instead of boxed cards */
+    .steps-editorial {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    @media (max-width: 820px) { .steps-editorial { grid-template-columns: 1fr; } }
+    .step-col {
+      padding: 28px 24px 28px 0;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .step-col + .step-col {
+      padding-left: 24px;
+      border-left: 1px solid var(--border);
+    }
+    @media (max-width: 820px) {
+      .step-col { padding: 22px 0; }
+      .step-col + .step-col { padding-left: 0; border-left: 0; border-top: 1px solid var(--border); }
+    }
+    .step-num { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700; color: var(--fg-muted); }
+    .step-col h3 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; color: #fff; }
+    .step-col p { font-size: 0.9rem; color: var(--fg-secondary); }
+    .step-cmd {
+      margin-top: auto; padding-top: 8px;
+      font-family: var(--font-mono); font-size: 0.77rem; color: var(--silver);
+    }
+
+    /* Editorial 2-Column Focus List (#alanlar) */
+    .focus-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      border-top: 1px solid var(--border);
+    }
+    @media (max-width: 780px) { .focus-grid { grid-template-columns: 1fr; } }
+    .focus-item {
+      padding: 26px 26px 26px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      min-width: 0;
+    }
+    .focus-item:nth-child(even) {
+      padding-left: 28px; padding-right: 0;
+      border-left: 1px solid var(--border);
+    }
+    @media (max-width: 780px) {
+      .focus-item, .focus-item:nth-child(even) { padding: 22px 0; border-left: 0; }
+    }
+    .focus-item h3 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; color: #fff; margin-bottom: 6px; }
+    .focus-item p { font-size: 0.9rem; color: var(--fg-secondary); }
+    .focus-link {
+      font-size: 0.85rem; font-weight: 600; color: #fff; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .focus-link:hover { text-decoration: underline; }
+
+    /* Persona Tabs (#kimin-icin) */
+    .tabs-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tab-btn {
+      padding: 9px 15px; border-radius: 8px; border: 1px solid var(--border);
+      background: transparent; color: var(--fg-secondary);
+      font-family: var(--font-sans); font-size: 0.86rem; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn:hover { color: #fff; border-color: var(--border-strong); }
+    .tab-btn.active { background: #f8fafc; color: #07090e; border-color: #f8fafc; font-weight: 700; }
+    .persona-panel {
+      background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: 12px; padding: 26px;
+      display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: start;
+    }
+    @media (max-width: 780px) { .persona-panel { grid-template-columns: 1fr; } }
+    .persona-list { padding-left: 18px; display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .persona-list li { font-size: 0.89rem; color: var(--fg-secondary); }
+    .persona-channels {
+      background: var(--bg-inset); border: 1px solid var(--border); border-radius: 10px; padding: 16px;
+      font-family: var(--font-mono); font-size: 0.79rem; color: #e2e8f0;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+
+    /* Comparison Table (#kultur) */
+    .cmp-wrap { overflow-x: auto; border-top: 1px solid var(--border); }
+    .cmp-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .cmp-table th, .cmp-table td {
+      text-align: left; padding: 16px 14px; border-bottom: 1px solid var(--border); vertical-align: top;
+    }
+    .cmp-table th {
+      font-family: var(--font-mono); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--fg-muted);
+    }
+    .cmp-table td:first-child { font-weight: 700; color: #fff; width: 22%; }
+    .cmp-table td:nth-child(2) { color: var(--fg-muted); width: 39%; }
+    .cmp-table td:nth-child(3) { color: #e2e8f0; width: 39%; }
+
+    /* Line-separated FAQ Accordion (#sss) */
+    .faq-list { border-top: 1px solid var(--border); max-width: 860px; }
+    .faq-item { border-bottom: 1px solid var(--border); }
+    .faq-item summary {
+      padding: 18px 0; font-weight: 700; font-size: 0.98rem; cursor: pointer; list-style: none;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after { content: "+"; font-family: var(--font-mono); color: var(--fg-secondary); }
+    .faq-item[open] summary::after { content: "−"; color: #fff; }
+    .faq-ans { padding-bottom: 18px; font-size: 0.9rem; color: var(--fg-secondary); line-height: 1.65; }
+
+    /* Final CTA Strip */
+    .final-cta {
+      padding: 36px 0 8px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 24px;
+    }
+    .final-cta h2 {
+      font-size: clamp(1.65rem, 3vw, 2.3rem); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 8px;
+    }
+    .final-cta p { color: var(--fg-secondary); max-width: 560px; font-size: 0.95rem; }
+
+    /* Multi-column Footer */
+    .site-footer { border-top: 1px solid var(--border); padding: 44px 0 36px; margin-top: 28px; }
+    .footer-grid {
+      display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 28px; margin-bottom: 28px;
+    }
+    @media (max-width: 780px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 500px) { .footer-grid { grid-template-columns: 1fr; } }
+    .footer-col h4 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: #fff; margin-bottom: 12px; }
+    .footer-col a { display: block; font-size: 0.85rem; color: var(--fg-secondary); margin-bottom: 8px; }
+    .footer-col a:hover { color: #fff; }
+    .footer-bottom {
+      padding-top: 20px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+      font-size: 0.8rem; color: var(--fg-muted);
+    }
+
+    /* Mobile Layout & Touch Refinements */
+    @media (max-width: 700px) {
+      .container { padding: 0 16px; }
+      .hero { padding: 38px 0 32px; }
+      .hero h1 {
+        font-size: clamp(1.78rem, 7.2vw, 2.35rem);
+        line-height: 1.14;
+        letter-spacing: -0.03em;
+        margin-bottom: 14px;
+      }
+      .hero-sub { font-size: 0.94rem; margin-bottom: 22px; line-height: 1.6; }
+      .hero-facts { flex-direction: column; gap: 7px; font-size: 0.81rem; padding-top: 16px; }
+      .section-wrap { padding: 42px 0; }
+      .section-header { margin-bottom: 22px; }
+      .section-header h2 { font-size: clamp(1.42rem, 6vw, 1.8rem); }
+      .dw-main-hdr { padding: 12px 14px; }
+      .dw-feed { padding: 14px; gap: 14px; }
+      .dw-msg { gap: 10px; }
+      .tabs-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .tab-btn { width: 100%; text-align: center; padding: 10px 10px; font-size: 0.82rem; min-height: 44px; }
+      .persona-panel { padding: 18px 16px; gap: 16px; }
+      .persona-channels { padding: 12px; font-size: 0.75rem; overflow-x: auto; }
+      .cmp-wrap { overflow-x: visible; border-top: 0; }
+      .cmp-table, .cmp-table tbody { display: block; width: 100%; }
+      .cmp-table thead { display: none; }
+      .cmp-table tbody tr {
+        display: block; background: var(--bg-surface);
+        border: 1px solid var(--border); border-radius: 12px;
+        padding: 14px 16px; margin-bottom: 12px;
+      }
+      .cmp-table tbody tr:last-child { margin-bottom: 0; }
+      .cmp-table td,
+      .cmp-table td:first-child,
+      .cmp-table td:nth-child(2),
+      .cmp-table td:nth-child(3) {
+        display: block; width: 100%; padding: 6px 0; border-bottom: 0;
+      }
+      .cmp-table td:first-child {
+        font-size: 0.98rem; padding-top: 0; padding-bottom: 8px;
+        margin-bottom: 4px; border-bottom: 1px solid var(--border);
+      }
+      .cmp-table td[data-label]::before {
+        content: attr(data-label);
+        display: block; font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.05em; color: var(--fg-muted); margin-bottom: 2px;
+      }
+      .cmp-table td:nth-child(3)::before { color: var(--silver); }
+      .faq-item summary { padding: 15px 0; font-size: 0.93rem; }
+      .final-cta { padding: 16px 0 4px; gap: 18px; }
+      .site-footer { padding: 32px 0 28px; }
+      .footer-bottom { flex-direction: column; gap: 6px; }
+    }
+    @media (max-width: 540px) {
+      .hero-actions { flex-direction: column; width: 100%; gap: 10px; }
+      .hero-actions .btn { width: 100%; min-height: 46px; }
+      .final-cta .hero-actions { width: 100%; }
+    }
+    @media (max-width: 380px) {
+      .tabs-bar { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="top-nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="index.html">
+        <img src="assets/png/monolith_dark/1x1_botanical_bust.png" alt="Astra Emblem" />
+        <span>Astra</span>
+        <span class="brand-tag">COMMUNITY</span>
+      </a>
+      <div class="nav-links">
+        <a href="#sunucu">Canlı Sunucu</a>
+        <a href="#nasil">Nasıl İşler</a>
+        <a href="#alanlar">Odak Alanları</a>
+        <a href="#kimin-icin">Kimler İçin</a>
+        <a href="#sss">SSS</a>
+        <a href="bot.html">Astra Bot</a>
+        <a href="brand.html">Marka Kiti</a>
+        <a href="https://github.com/tkodcumpeg4/astra" target="_blank" rel="noopener">GitHub</a>
+        <a class="nav-mobile-cta" href="#nasil">Topluluğa Katıl →</a>
+      </div>
+      <a class="nav-cta" href="#nasil">Topluluğa Katıl →</a>
+      <button class="nav-burger" type="button" data-nav-toggle aria-expanded="false" aria-label="Menüyü aç veya kapat">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- 1. HERO -->
+    <section class="hero">
+      <h1>Tek başına üretmeyi bırak. Kod, tasarım ve fikirlerini üreten bir toplulukla büyüt.</h1>
+      <p class="hero-sub">
+        Astra; yazılım geliştiricileri, yapay zekâ mühendisleri, pixel artist'ler ve bağımsız üreticilerin projelerini paylaştığı, kod ve tasarım geri bildirimi aldığı, gürültüden arındırılmış Discord topluluğudur.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#nasil">Topluluğa Katıl</a>
+        <a class="btn" href="#sunucu">Sunucu İçini Gör</a>
+      </div>
+      <div class="hero-facts">
+        <span>Doğrulama kapılı spam'siz giriş</span>
+        <span>Haftalık kod &amp; proje vitrini</span>
+        <span>Kurucu onaylı özel Discord altyapısı</span>
+      </div>
+    </section>
+
+    <!-- 2. INTERACTIVE DISCORD SERVER EXPLORER -->
+    <section class="section-wrap" id="sunucu">
+      <div class="section-header">
+        <h2>Katılmadan önce Discord sunucusunun içini gez.</h2>
+        <p>Soldan bir kanal seçerek topluluk içindeki gerçek kategori yapısını ve bot akışlarını inceleyebilirsin.</p>
+      </div>
+
+      <div class="discord-window">
+        <aside class="dw-sidebar">
+          <div class="dw-server-hdr">
+            <img src="assets/png/monolith_dark/1x1_botanical_bust.png" alt="Astra" />
+            <span>ASTRA COMMUNITY</span>
+          </div>
+          <div class="dw-cat">Giriş &amp; Bilgi</div>
+          <button class="dw-ch-btn active" onclick="selectChannel('welcome', this)"># ⌈👋⌉・hos-geldiniz</button>
+          <div class="dw-cat">Teknoloji &amp; Projeler</div>
+          <button class="dw-ch-btn" onclick="selectChannel('dev', this)"># ⌈💻⌉・yazilim-ve-ai</button>
+          <button class="dw-ch-btn" onclick="selectChannel('showcase', this)"># ⌈🚀⌉・proje-vitrini</button>
+          <div class="dw-cat">Kreatif Stüdyo</div>
+          <button class="dw-ch-btn" onclick="selectChannel('art', this)"># ⌈👾⌉・pixel-ve-tasarim</button>
+          <div class="dw-cat">Destek</div>
+          <button class="dw-ch-btn" onclick="selectChannel('tickets', this)"># ⌈🎫⌉・destek-bilet</button>
+        </aside>
+
+        <div class="dw-main">
+          <div class="dw-main-hdr">
+            <div class="dw-main-title" id="dwChannelTitle"># ⌈👋⌉・hos-geldiniz</div>
+            <div class="dw-main-topic" id="dwChannelTopic">Astra doğrulama kapısı ve yeni üye akışı</div>
+          </div>
+          <div class="dw-feed" id="dwFeed"></div>
+        </div>
+
+        <aside class="dw-members">
+          <div class="dw-member-grp">Kurucu</div>
+          <div class="dw-member-item">✦ tkod._</div>
+          <div class="dw-member-grp">Otomasyon</div>
+          <div class="dw-member-item">astra [BOT]</div>
+          <div class="dw-member-grp">Topluluk Rolleri</div>
+          <div class="dw-member-item">Yazılım &amp; AI</div>
+          <div class="dw-member-item">Tasarım &amp; Pixel Art</div>
+          <div class="dw-member-item">Oyun &amp; Etkinlik</div>
+          <div class="dw-member-item">Astra Üyesi</div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 3. THREE STEPS (Editorial Columns) -->
+    <section class="section-wrap" id="nasil">
+      <div class="section-header">
+        <h2>Üç adımda topluluğun parçası ol.</h2>
+        <p>Karmaşık onay formları yok; spam'i kapıda tutan, seni doğrudan ilgili kanallara bağlayan temiz akış.</p>
+      </div>
+      <div class="steps-editorial">
+        <article class="step-col">
+          <span class="step-num">01 / DOĞRULA</span>
+          <h3>Kuralları onayla ve kilidi aç</h3>
+          <p>Yeni katılan her hesap önce <code>@Kayıtsız</code> olarak başlar; doğrulama butonuna tıkladığında <code>astra</code> botu üye rolünü otomatik tanımlar.</p>
+          <div class="step-cmd">Kanal: #dogrulama</div>
+        </article>
+        <article class="step-col">
+          <span class="step-num">02 / SEÇ</span>
+          <h3>Alanına göre rollerini al</h3>
+          <p><code>#rol-secimi</code> üzerinden Yazılım &amp; AI, Pixel Art &amp; Tasarım veya Duyuru bildirimlerini tek tıkla açıp kapatabilirsin.</p>
+          <div class="step-cmd">Kanal: #rol-secimi</div>
+        </article>
+        <article class="step-col">
+          <span class="step-num">03 / ÜRET</span>
+          <h3>Paylaş ve birlikte geliştir</h3>
+          <p>Projeni <code>#proje-vitrini</code> kanalında sergile, <code>#kod-yardim</code> içinde soru sor veya özel geçici ses odası oluştur.</p>
+          <div class="step-cmd">Kanal: #proje-vitrini</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. FOCUS AREAS (Hairline Editorial Grid) -->
+    <section class="section-wrap" id="alanlar">
+      <div class="section-header">
+        <h2>İçeride neler üretiyoruz?</h2>
+        <p>Her ilgi alanı kendi düzenli kategorisine, slowmode dengesine ve amacına göre yapılandırılmıştır.</p>
+      </div>
+
+      <div class="focus-grid">
+        <article class="focus-item">
+          <div>
+            <h3>Yazılım Mühendisliği &amp; Yapay Zekâ</h3>
+            <p>Sistem tasarımı, Python/TypeScript geliştirme, yapay zekâ araçları ve kod inceleme (<code>#kod-yardim</code>) süreçleri.</p>
+          </div>
+          <pre class="dw-code" style="margin:0;">$ python -m bot.main --dry-run --preset tech_dev --security high
+[OK] 11 Rol · 6 Kategori · 19 Kanal hazır</pre>
+        </article>
+
+        <article class="focus-item">
+          <div>
+            <h3>Proje Vitrini &amp; Yapıcı Geri Bildirim</h3>
+            <p>Bitmemiş teoriler yerine çalışan prototipler, repolar ve kullanıcı deneyimi üzerine somut incelemeler.</p>
+          </div>
+          <a class="focus-link" href="#sunucu">Örnek vitrin kanalına bak →</a>
+        </article>
+
+        <article class="focus-item">
+          <div>
+            <h3>Pixel Art, Tipografi &amp; Görsel Sistemler</h3>
+            <p>Monolith Ink görsel diliyle oluşturulan piksel çizimler, açık kaynak SIL OFL 1.1 tipografi ve oyun sanatı çalışmaları.</p>
+          </div>
+          <a class="focus-link" href="brand.html">Marka &amp; Logo Kiti'ni aç →</a>
+        </article>
+
+        <article class="focus-item">
+          <div>
+            <h3>Geçici Ses Odaları &amp; Astra Bot Altyapısı</h3>
+            <p>Girdiğinde adında oda açıp boşalınca silen ses oluşturucu, ticket transcript sistemi ve Auto-Mod koruması.</p>
+          </div>
+          <a class="focus-link" href="bot.html">Astra Bot &amp; Portal Sayfası →</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. PERSONAS (#kimin-icin) -->
+    <section class="section-wrap" id="kimin-icin">
+      <div class="section-header">
+        <h2>Rolüne göre Astra'dan ne alırsın?</h2>
+        <p>Üretim tarzına göre sunucuda kullanabileceğin kanallar ve araçlar:</p>
+      </div>
+
+      <div class="tabs-bar">
+        <button class="tab-btn active" onclick="selectPersona('dev', this)">Yazılımcı &amp; Indie Hacker</button>
+        <button class="tab-btn" onclick="selectPersona('design', this)">Tasarımcı &amp; Pixel Artist</button>
+        <button class="tab-btn" onclick="selectPersona('learner', this)">Öğrenci &amp; Gelişen Üretici</button>
+        <button class="tab-btn" onclick="selectPersona('oss', this)">Açık Kaynak Katkıcısı</button>
+      </div>
+
+      <div class="persona-panel" id="personaPanel"></div>
+    </section>
+
+    <!-- 6. COMPARISON TABLE (#kultur) -->
+    <section class="section-wrap" id="kultur">
+      <div class="section-header">
+        <h2>Sıradan kalabalık sunuculardan farkımız.</h2>
+      </div>
+      <div class="cmp-wrap">
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th>Kriter</th>
+              <th>Gürültülü Genel Sunucular</th>
+              <th>Astra Community Yapısı</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Giriş &amp; Güvenlik</td>
+              <td data-label="Genel Sunucular">Doğrulamasız giriş, kontrolsüz davet linki ve DM spam'i</td>
+              <td data-label="Astra Community"><code>#dogrulama</code> kapısı ve güvenlik seviyesine göre çalışan Auto-Mod</td>
+            </tr>
+            <tr>
+              <td>Kanal Düzeni</td>
+              <td data-label="Genel Sunucular">Onlarca boş kanal arasında kaybolan teknik sorular</td>
+              <td data-label="Astra Community"><code>preset</code> şablonlu odaklı kategori ve slowmode disiplini</td>
+            </tr>
+            <tr>
+              <td>Destek &amp; İletişim</td>
+              <td data-label="Genel Sunucular">Cevapsız kalan genel sohbet şikâyetleri</td>
+              <td data-label="Astra Community">Özel gizli kanallı <code>#destek-bilet</code> ve <code>.txt</code> transcript arşivi</td>
+            </tr>
+            <tr>
+              <td>Ses &amp; Co-Work</td>
+              <td data-label="Genel Sunucular">Sabit kalabalık odalar veya yetkisiz ses kanalları</td>
+              <td data-label="Astra Community"><code>➕ Özel Oda Oluştur</code> ile üye adına anlık oda açıp kapatan sistem</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 7. FAQ (#sss) -->
+    <section class="section-wrap" id="sss">
+      <div class="section-header">
+        <h2>Sık sorulan sorular</h2>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Astra topluluğuna katılmak ücretli mi?</summary>
+          <div class="faq-ans">Hayır, Astra Community tamamen ücretsizdir. Sunucuya katılıp <code>#dogrulama</code> kapısından onay verdiğinizde tüm topluluk kanalları açılır.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Yalnızca yazılımcılar mı katılabilir?</summary>
+          <div class="faq-ans">Hayır; yazılım geliştiricilerin yanında pixel art sanatçıları, UI/UX tasarımcıları, oyun geliştiriciler ve dijital üretim yapan herkes toplulukta yer alabilir.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Kendi projemi veya açık kaynak çalışmamı paylaşabilir miyim?</summary>
+          <div class="faq-ans">Evet. Rastgele reklam yerine yapıcı geri bildirim için ayrılmış <code>#proje-vitrini</code> ve <code>#pixel-ve-tasarim</code> kanallarında yaptığınız işi tanıtabilirsiniz.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Astra Bot'u veya Monolith Ink logolarını nasıl inceleyebilirim?</summary>
+          <div class="faq-ans">Botun tüm komutları, <code>/kurulum</code> simülatörü ve Discord doğrulama belgeleri <a href="bot.html" style="text-decoration:underline;">Astra Bot</a> sayfasında; indirilebilir SVG/PNG logolar ve SIL OFL 1.1 fontlar ise <a href="brand.html" style="text-decoration:underline;">Marka Kiti</a> sayfasındadır.</div>
+        </details>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="section-wrap">
+      <div class="final-cta">
+        <div>
+          <h2>Tek başına değil, üretenlerle büyü.</h2>
+          <p>Kodunu, tasarımını ve fikirlerini paylaşabileceğin düzenli bir topluluğa adım at veya Astra Bot altyapısını incele.</p>
+        </div>
+        <div class="hero-actions" style="margin-bottom:0;">
+          <a class="btn btn-primary" href="#sunucu">Canlı Sunucuyu İncele</a>
+          <a class="btn" href="bot.html">Astra Bot &amp; Portal</a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="nav-brand" style="margin-bottom:10px;">
+            <img src="assets/png/monolith_dark/1x1_botanical_bust.png" alt="Astra" />
+            <span>Astra Community</span>
+          </div>
+          <p style="font-size:0.84rem; color:var(--fg-secondary); max-width:300px;">
+            Yazılım, yapay zekâ ve dijital tasarım üreticilerinin bağımsız kolektifi.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h4>Topluluk</h4>
+          <a href="#sunucu">Canlı Sunucu Önizlemesi</a>
+          <a href="#nasil">Katılım Adımları</a>
+          <a href="#alanlar">Odak Alanları</a>
+          <a href="#kimin-icin">Kimler İçin?</a>
+        </div>
+        <div class="footer-col">
+          <h4>Ekosistem</h4>
+          <a href="bot.html">Astra Bot (discord.py)</a>
+          <a href="bot.html#simulator">/kurulum Simülatörü</a>
+          <a href="bot.html#portal-fill">Developer Portal Rehberi</a>
+          <a href="brand.html">Marka &amp; Logo Kiti</a>
+          <a href="https://github.com/tkodcumpeg4/astra" target="_blank" rel="noopener">GitHub Deposu</a>
+        </div>
+        <div class="footer-col">
+          <h4>Yasal &amp; İletişim</h4>
+          <a href="terms.html">Hizmet Koşulları (ToS)</a>
+          <a href="privacy.html">Gizlilik Politikası</a>
+          <span style="display:block; font-size:0.82rem; color:var(--fg-muted); margin-top:6px;">Alan Adı: <strong>astra.zorven.app</strong> · Yönetici: <strong>tkod._</strong></span>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Astra Community · Tipografi: Plus Jakarta Sans &amp; JetBrains Mono (SIL OFL 1.1)</span>
+        <span>Uygulama Kimliği: astra · tkod._</span>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    const CHANNELS = {
+      welcome: {
+        title: "# ⌈👋⌉・hos-geldiniz",
+        topic: "Yeni üye karşılama ve doğrulama kapısı akışı",
+        html: `
+          <div class="dw-msg">
+            <div class="dw-avatar"><img src="assets/png/monolith_dark/1x1_botanical_bust.png" alt="bot" /></div>
+            <div>
+              <div class="dw-author-row"><span class="dw-author">astra</span><span class="dw-role-badge">BOT</span><span class="dw-meta-tag">Doğrulama Kapısı</span></div>
+              <div class="dw-text">Sunucuya hoş geldin. Topluluk kanallarını açmak için aşağıdaki doğrulama onayını tamamlaman yeterli.</div>
+              <div class="dw-embed">
+                <div class="dw-embed-title">Astra Doğrulama Kapısı</div>
+                <div class="dw-embed-desc">Kuralları okuduktan sonra onay verdiğinde <code>@Astra Üyesi</code> rolün otomatik tanımlanır ve <code>#genel-sohbet</code>, <code>#proje-vitrini</code> kanalları açılır.</div>
+                <div class="dw-btn-row">
+                  <span class="dw-ui-btn green">Kuralları Okudum &amp; Katıl</span>
+                  <span class="dw-ui-btn">Kurallar Özeti</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `,
+      },
+      dev: {
+        title: "# ⌈💻⌉・yazilim-ve-ai",
+        topic: "Yazılım mimarisi, yapay zekâ ve teknik tartışmalar",
+        html: `
+          <div class="dw-msg">
+            <div class="dw-avatar">TK</div>
+            <div>
+              <div class="dw-author-row"><span class="dw-author">tkod._</span><span class="dw-role-badge">✦ Kurucu</span><span class="dw-meta-tag">Şablon Komutu</span></div>
+              <div class="dw-text">Kurulum motoru idempotent çalışır; aynı parametreyle ikinci kez <code>/kurulum</code> çalıştırıldığında kopya kanal açmak yerine mevcut izinleri senkronlar.</div>
+              <div class="dw-code">python -m bot.main --dry-run --preset tech_dev --security high</div>
+            </div>
+          </div>
+        `,
+      },
+      showcase: {
+        title: "# ⌈🚀⌉・proje-vitrini",
+        topic: "Astra üyelerinin geliştirdiği projeler, araçlar ve demolar",
+        html: `
+          <div class="dw-msg">
+            <div class="dw-avatar"><img src="assets/png/monolith_dark/1x1_botanical_bust.png" alt="bot" /></div>
+            <div>
+              <div class="dw-author-row"><span class="dw-author">astra</span><span class="dw-role-badge">BOT</span><span class="dw-meta-tag">Canlı Anket Örneği</span></div>
+              <div class="dw-embed">
+                <div class="dw-embed-title">/anket — Haftalık Proje Vitrini Odak Konusu</div>
+                <div class="dw-embed-desc">1. AI Ajanları &amp; CLI Araçları — <code>██████░░░░</code><br/>2. Pixel Art &amp; Web Arayüzleri — <code>████░░░░░░</code></div>
+              </div>
+            </div>
+          </div>
+        `,
+      },
+      art: {
+        title: "# ⌈👾⌉・pixel-ve-tasarim",
+        topic: "Pixel art, Monolith Ink logosu, UI/UX ve tipografi çalışmaları",
+        html: `
+          <div class="dw-msg">
+            <div class="dw-avatar">MK</div>
+            <div>
+              <div class="dw-author-row"><span class="dw-author">Marka Sistemi</span><span class="dw-role-badge">🎨 Tasarım</span><span class="dw-meta-tag">Görsel Sistem</span></div>
+              <div class="dw-text">Monolith Ink dik gövdeli ayçiçeği amblemi ve Plus Jakarta Sans vektör kitinin tüm SVG/PNG çıktıları <a href="brand.html" style="text-decoration:underline;">Marka Kiti</a> sayfasında erişilebilir durumdadır.</div>
+            </div>
+          </div>
+        `,
+      },
+      tickets: {
+        title: "# ⌈🎫⌉・destek-bilet",
+        topic: "Destek talebi, ekip başvurusu ve işbirliği için özel bilet",
+        html: `
+          <div class="dw-msg">
+            <div class="dw-avatar"><img src="assets/png/monolith_dark/1x1_botanical_bust.png" alt="bot" /></div>
+            <div>
+              <div class="dw-author-row"><span class="dw-author">astra</span><span class="dw-role-badge">BOT</span><span class="dw-meta-tag">Bilet Paneli</span></div>
+              <div class="dw-embed">
+                <div class="dw-embed-title">Astra Destek &amp; Başvuru Merkezi</div>
+                <div class="dw-embed-desc">Teknik yardım, moderatör başvurusu veya proje işbirliği için kategori seçin. Yalnızca sizin ve yetkili ekibin görebileceği özel kanal açılır; kapandığında kayıt <code>.txt</code> olarak arşivlenir.</div>
+                <div class="dw-btn-row">
+                  <span class="dw-ui-btn">Teknik / Genel Destek</span>
+                  <span class="dw-ui-btn green">Ekip Başvurusu</span>
+                  <span class="dw-ui-btn">İşbirliği &amp; Öneri</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `,
+      },
+    };
+
+    const PERSONAS = {
+      dev: {
+        title: "Yazılımcı & Indie Hacker",
+        desc: "Projeni geliştirirken mimari kararları tartışabileceğin, hata ayıklama desteği alabileceğin ve çıktını yayınlayabileceğin teknik ortam.",
+        bullets: [
+          "#kod-yardim kanalında doğrudan PR, hata ve mimari geri bildirimi",
+          "#proje-vitrini ile diğer geliştiricilerden ürün/arayüz geri bildirimi",
+          "Ortak kodlama oturumları için özel geçici ses odaları",
+        ],
+        channels: [
+          "# ⌈💻⌉・yazilim-ve-ai",
+          "# ⌈🧩⌉・kod-yardim",
+          "# ⌈🚀⌉・proje-vitrini",
+          "# ⌈📚⌉・kaynak-kutuphanesi",
+        ],
+      },
+      design: {
+        title: "Tasarımcı & Pixel Artist",
+        desc: "Oyun sanatı, pixel art, arayüz sistemleri ve tipografi konularında görsel eleştiri alabileceğin odaklanmış stüdyo kanalları.",
+        bullets: [
+          "#pixel-ve-tasarim ile piksel kümesi, palet ve tipografi incelemeleri",
+          "Yazılımcı üyelerle ortak oyun/arayüz projelerinde eşleşme fırsatı",
+          "Astra'nın açık kaynak Monolith Ink tasarım ve SIL OFL 1.1 font arşivi",
+        ],
+        channels: [
+          "# ⌈👾⌉・pixel-ve-tasarim",
+          "# ⌈🖼️⌉・vitrin",
+          "# ⌈🎭⌉・rol-secimi (Tasarım Rolü)",
+          "brand.html (Logo & Font Stüdyosu)",
+        ],
+      },
+      learner: {
+        title: "Öğrenci & Gelişen Üretici",
+        desc: "Temelden ileri seviyeye geçerken soru sormaktan çekinmeyeceğin, düzenli kaynaklara ve gerçek üretim süreçlerine yakın duran ortam.",
+        bullets: [
+          "Kürasyonlu #kaynak-kutuphanesi ile doğrulanmış rehberler ve repolar",
+          "Spam'siz kanal yapısı sayesinde kaybolmayan soru-cevap başlıkları",
+          "Doğrulama kapısı ile alakasız gürültüden arınmış sohbet akışı",
+        ],
+        channels: [
+          "# ⌈👋⌉・hos-geldiniz",
+          "# ⌈🧩⌉・kod-yardim",
+          "# ⌈📚⌉・kaynak-kutuphanesi",
+          "# ⌈💡⌉・fikir-ve-oneri",
+        ],
+      },
+      oss: {
+        title: "Açık Kaynak Katkıcısı",
+        desc: "Araç geliştirmeyi, topluluk botlarına katkıda bulunmayı ve şeffaf teknik dokümantasyon kültürünü sevenler için üretim merkezi.",
+        bullets: [
+          "Astra Bot (discord.py 2.7.1) ve topluluk araçları üzerine birlikte geliştirme",
+          "#duyurular ve Sürüm Bildirimleri ile yayınlanan araçlardan haberdar olma",
+          "#destek-bilet üzerinden doğrudan proje işbirliği ve ekip başvurusu",
+        ],
+        channels: [
+          "# ⌈🛠️⌉・acik-kaynak",
+          "# ⌈🎫⌉・destek-bilet",
+          "🔊 ⌈🎧⌉・Odak & Çalışma",
+          "bot.html (Bot Mimarisi)",
+        ],
+      },
+    };
+
+    function selectChannel(key, btn) {
+      const data = CHANNELS[key];
+      if (!data) return;
+      document.getElementById("dwChannelTitle").textContent = data.title;
+      document.getElementById("dwChannelTopic").textContent = data.topic;
+      document.getElementById("dwFeed").innerHTML = data.html;
+      if (btn) {
+        document.querySelectorAll(".dw-ch-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const sidebar = btn.closest(".dw-sidebar");
+        if (sidebar && sidebar.scrollWidth > sidebar.clientWidth + 4) {
+          sidebar.scrollTo({
+            left: Math.max(0, btn.offsetLeft - sidebar.clientWidth / 2 + btn.offsetWidth / 2),
+            behavior: "smooth"
+          });
+        }
+      }
+    }
+
+    function selectPersona(key, btn) {
+      const p = PERSONAS[key];
+      if (!p) return;
+      document.getElementById("personaPanel").innerHTML = `
+        <div>
+          <h3 style="font-size:1.25rem; font-weight:800; letter-spacing:-0.02em; margin-bottom:8px;">${p.title}</h3>
+          <p style="font-size:0.92rem; color:var(--fg-secondary);">${p.desc}</p>
+          <ul class="persona-list">${p.bullets.map(b => `<li>${b}</li>`).join("")}</ul>
+        </div>
+        <div class="persona-channels">
+          <div style="color:var(--fg-muted); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.06em;">Önerilen Kanallar &amp; Araçlar</div>
+          ${p.channels.map(c => `<div>${c}</div>`).join("")}
+        </div>
+      `;
+      if (btn) {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      }
+    }
+
+    selectChannel("welcome");
+    selectPersona("dev");
+  </script>
+  <script src="assets/smooth-scroll.js" defer></script>
+</body>
+</html>

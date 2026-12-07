@@ -1,0 +1,28 @@
+# Zorven Apps Deployment Manifest — Astra Discord Bot
+# Deploy: zorven deploy --wait
+name: astra-bot
+
+# Stop old bot instance before starting the new one to avoid duplicate Discord Gateway sessions
+strategy: recreate
+restart_policy: always
+
+services:
+  - name: bot
+    git:
+      url: https://github.com/tkodcumpeg4/astra.git
+      ref: main
+      dockerfile: Dockerfile
+      context: .
+
+    env:
+      DISCORD_TOKEN: "{{secret:DISCORD_TOKEN}}"
+      ASTRA_FOUNDER_IDS: "705875537263984670"
+      DEFAULT_GUILD_ID: "1573367161563521094"
+      ASTRA_DB_PATH: "/data/astra_bot.db"
+
+    volumes:
+      - astra-bot-data:/data
+
+    limits:
+      memory_mb: 512
+      cpus: 1.0

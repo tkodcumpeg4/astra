@@ -1,0 +1,32 @@
+# Git & Secrets (never bake tokens or local DBs into image layers)
+.git
+.gitignore
+.env
+.env.*
+bot/.env
+bot/.env.*
+*.key
+*.pem
+
+# Local SQLite State & Caches
+*.db
+*.db-wal
+*.db-shm
+bot/data/
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Static Website & Offline Logo Generator (not needed inside bot container)
+web/
+assets/svg/
+assets/png_1x/
+assets/fonts/
+assets/showcase_*.png
+assets/manifest.*
+generate_logos.py
+RESEARCH.md
+README.md
+CNAME
