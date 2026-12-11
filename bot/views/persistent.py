@@ -558,3 +558,200 @@ class PollView(discord.ui.View):
             await interaction.response.edit_message(embed=embed)
 
         return callback
+
+
+# ----------------------------------------------------------------------
+# 5. Persistent Suggestion Voting View (/oneri)
+# ----------------------------------------------------------------------
+
+SUGGESTION_STATUS_META: dict[str, tuple[str, int | None]] = {
+    "pending": ("🟡 Değerlendirme Bekliyor", None),
+    "reviewing": ("🔵 İnceleniyor", 0x38BDF8),
+    "approved": ("🟢 Onaylandı", 0x22C55E),
+    "implemented": ("✨ Uygulandı", 0xA855F7),
+    "rejected": ("🔴 Reddedildi", 0xEF4444),
+}
+
+
+def format_suggestion_embed(suggestion: dict[str, Any], theme_key: str) -> discord.Embed:
+    """Render a structured community suggestion card with live vote bar and workflow status."""
+    up_count = len(suggestion.get("upvotes", []))
+    down_count = len(suggestion.get("downvotes", []))
+    total = up_count + down_count
+    net = up_count - down_count
+    ratio = round((up_count / total) * 100) if total > 0 else 0
+    filled = round((ratio / 100) * 10)
+    bar = "█" * filled + "░" * (10 - filled)
+
+    status_key = suggestion.get("status", "pending")
+    status_label, override_hex = SUGGESTION_STATUS_META.get(status_key, SUGGESTION_STATUS_META["pending"])
+    color = discord.Color(override_hex) if override_hex is not None else get_theme_color(theme_key)
+
+    sug_id = suggestion.get("suggestion_id") or "?"
+    embed = discord.Embed(
+        title=f"💡 Öneri #{sug_id} — {suggestion['title']}",
+        description=suggestion["description"],
+        color=color,
+        timestamp=discord.utils.utcnow(),
+    )
+    embed.add_field(name="Öneren", value=f"<@{suggestion['author_id']}>", inline=True)
+    embed.add_field(name="Durum", value=status_label, inline=True)
+    embed.add_field(
+        name="Topluluk Oyu",
+        value=f"`{bar}` **{ratio}%** (`+{up_count}` / `-{down_count}` • Net `{net:+d}`)",
+        inline=False,
+    )
+    staff_note = (suggestion.get("staff_note") or "").strip()
+    if staff_note:
+        embed.add_field(name="🛡️ Yetkili Notu", value=staff_note, inline=False)
+    embed.set_footer(text="Astra Öneri Sistemi • Aşağıdaki butonlarla oy kullanabilirsiniz")
+    return embed
+
+
+class SuggestionVoteView(discord.ui.View):
+    """Persistent upvote/downvote buttons for community suggestions."""
+
+    def __init__(self, up_count: int = 1, down_count: int = 0, db: Any = None) -> None:
+        super().__init__(timeout=None)
+        self.db = db
+        self.btn_up.label = f"👍 Destekle ({up_count})"
+        self.btn_down.label = f"👎 Katılmıyorum ({down_count})"
+
+    async def _handle_vote(self, interaction: discord.Interaction, direction: str) -> None:
+        db = _get_db(interaction, self.db)
+        if db is None or interaction.message is None:
+            await interaction.response.send_message("Öneri veritabanına ulaşılamadı.", ephemeral=True)
+            return
+        updated = db.vote_suggestion(interaction.message.id, interaction.user.id, direction)
+        if not updated:
+            await interaction.response.send_message("Bu öneri kaydı bulunamadı.", ephemeral=True)
+            return
+        theme = _get_theme(db, interaction.guild_id or 0)
+        new_view = SuggestionVoteView(
+            up_count=len(updated["upvotes"]),
+            down_count=len(updated["downvotes"]),
+            db=db,
+        )
+        await interaction.response.edit_message(embed=format_suggestion_embed(updated, theme), view=new_view)
+
+    @discord.ui.button(label="👍 Destekle (1)", style=discord.ButtonStyle.success, custom_id="astra:suggest:up")
+    async def btn_up(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
+        await self._handle_vote(interaction, "up")
+
+    @discord.ui.button(label="👎 Katılmıyorum (0)", style=discord.ButtonStyle.secondary, custom_id="astra:suggest:down")
+    async def btn_down(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
+        await self._handle_vote(interaction, "down")
+
+
+# ----------------------------------------------------------------------
+# 6. Persistent Temp Voice Room Controller (VoiceMaster-style)
+# ----------------------------------------------------------------------
+
+
+def _can_manage_temp_voice(interaction: discord.Interaction, db: Any) -> tuple[bool, dict[str, Any] | None]:
+    guild = interaction.guild
+    channel = interaction.channel
+    user = interaction.user
+    if guild is None or channel is None or db is None:
+        return False, None
+    room = db.get_temp_voice(channel.id)
+    if not room:
+        return False, None
+    if room["owner_id"] == user.id or _is_staff_member(user, guild, db):  # type: ignore[arg-type]
+        return True, room
+    return False, room
+
+
+class TempVoiceRenameModal(discord.ui.Modal, title="Geçici Ses Odası Adı"):
+    new_name = discord.ui.TextInput(
+        label="Yeni Oda Başlığı",
+        placeholder="Örn: Python Pair Programming",
+        min_length=2,
+        max_length=40,
+    )
+
+    def __init__(self, channel: Any) -> None:
+        super().__init__()
+        self.channel = channel
+
+    async def on_submit(self, interaction: discord.Interaction) -> None:
+        clean = str(self.new_name.value).strip()[:40]
+        await self.channel.edit(name=f"🔊 {clean}", reason=f"Astra Ses Odası Yeniden Adlandırma: {interaction.user}")
+        await interaction.response.send_message(f"✏️ Oda adı **`🔊 {clean}`** olarak güncellendi.", ephemeral=True)
+
+
+class TempVoiceLimitModal(discord.ui.Modal, title="Ses Odası Kişi Limiti"):
+    raw_limit = discord.ui.TextInput(
+        label="Maksimum Kişi Sayısı (0 = Sınırsız, 1-99)",
+        placeholder="Örn: 5",
+        min_length=1,
+        max_length=2,
+    )
+
+    def __init__(self, channel: Any) -> None:
+        super().__init__()
+        self.channel = channel
+
+    async def on_submit(self, interaction: discord.Interaction) -> None:
+        val = str(self.raw_limit.value).strip()
+        if not val.isdigit() or not (0 <= int(val) <= 99):
+            await interaction.response.send_message("⚠️ Lütfen `0` ile `99` arasında bir sayı girin.", ephemeral=True)
+            return
+        limit = int(val)
+        await self.channel.edit(user_limit=limit, reason=f"Astra Ses Odası Limiti: {interaction.user}")
+        label = "Sınırsız" if limit == 0 else str(limit)
+        await interaction.response.send_message(f"👥 Oda kişi limiti **`{label}`** olarak ayarlandı.", ephemeral=True)
+
+
+class TempVoiceControlView(discord.ui.View):
+    """Persistent control panel sent inside auto-created temporary voice rooms."""
+
+    def __init__(self, db: Any = None) -> None:
+        super().__init__(timeout=None)
+        self.db = db
+
+    @discord.ui.button(label="🔒 Kilitle", style=discord.ButtonStyle.secondary, custom_id="astra:vc:lock")
+    async def lock_room(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
+        db = _get_db(interaction, self.db)
+        ok, room = _can_manage_temp_voice(interaction, db)
+        if not ok or interaction.guild is None or interaction.channel is None:
+            await interaction.response.send_message("⛔ Bu odayı yalnızca oda sahibi veya yetkililer yönetebilir.", ephemeral=True)
+            return
+        target_role = interaction.guild.default_role
+        member_rid = db.get_provisioned_id(interaction.guild.id, "role", "member") if db else None
+        if member_rid and interaction.guild.get_role(member_rid):
+            target_role = interaction.guild.get_role(member_rid)  # type: ignore[assignment]
+        await interaction.channel.set_permissions(target_role, connect=False, reason="Astra geçici oda kilitlendi")  # type: ignore[union-attr]
+        await interaction.response.send_message("🔒 Ses odası yeni girişlere kilitlendi.", ephemeral=True)
+
+    @discord.ui.button(label="🔓 Kilidi Aç", style=discord.ButtonStyle.success, custom_id="astra:vc:unlock")
+    async def unlock_room(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
+        db = _get_db(interaction, self.db)
+        ok, room = _can_manage_temp_voice(interaction, db)
+        if not ok or interaction.guild is None or interaction.channel is None:
+            await interaction.response.send_message("⛔ Bu odayı yalnızca oda sahibi veya yetkililer yönetebilir.", ephemeral=True)
+            return
+        target_role = interaction.guild.default_role
+        member_rid = db.get_provisioned_id(interaction.guild.id, "role", "member") if db else None
+        if member_rid and interaction.guild.get_role(member_rid):
+            target_role = interaction.guild.get_role(member_rid)  # type: ignore[assignment]
+        await interaction.channel.set_permissions(target_role, connect=True, reason="Astra geçici oda açıldı")  # type: ignore[union-attr]
+        await interaction.response.send_message("🔓 Ses odası kilidi kaldırıldı.", ephemeral=True)
+
+    @discord.ui.button(label="✏️ Oda Adı", style=discord.ButtonStyle.primary, custom_id="astra:vc:rename")
+    async def rename_room(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
+        db = _get_db(interaction, self.db)
+        ok, _ = _can_manage_temp_voice(interaction, db)
+        if not ok or interaction.channel is None:
+            await interaction.response.send_message("⛔ Bu odayı yalnızca oda sahibi veya yetkililer yönetebilir.", ephemeral=True)
+            return
+        await interaction.response.send_modal(TempVoiceRenameModal(interaction.channel))
+
+    @discord.ui.button(label="👥 Kişi Limiti", style=discord.ButtonStyle.secondary, custom_id="astra:vc:limit")
+    async def limit_room(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
+        db = _get_db(interaction, self.db)
+        ok, _ = _can_manage_temp_voice(interaction, db)
+        if not ok or interaction.channel is None:
+            await interaction.response.send_message("⛔ Bu odayı yalnızca oda sahibi veya yetkililer yönetebilir.", ephemeral=True)
+            return
+        await interaction.response.send_modal(TempVoiceLimitModal(interaction.channel))

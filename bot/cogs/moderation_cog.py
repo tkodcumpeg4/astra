@@ -46,14 +46,30 @@ def evaluate_message_policy(
     return False, None, 0
 
 
+def evaluate_raid_spike(
+    join_timestamps: list[float] | deque[float],
+    security_level: str,
+    now: float | None = None,
+) -> tuple[bool, int]:
+    """Return (is_raid_spike, joins_in_window) within a 12-second join window."""
+    if security_level == "low":
+        return False, 0
+    ts = now if now is not None else time.monotonic()
+    recent = [t for t in join_timestamps if ts - t <= 12.0]
+    threshold = 5 if security_level == "high" else 7
+    return len(recent) >= threshold, len(recent)
+
+
 class ModerationCog(commands.Cog):
-    """Auto-Mod guard, audit event logger, and /mod commands."""
+    """Auto-Mod guard, Anti-Raid join-spike shield, audit event logger, and /mod commands."""
 
     mod_group = app_commands.Group(name="mod", description="Astra moderasyon ve kanal kontrol komutları")
 
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
         self._msg_history: dict[tuple[int, int], deque[float]] = defaultdict(lambda: deque(maxlen=10))
+        self._join_history: dict[int, deque[float]] = defaultdict(lambda: deque(maxlen=20))
+        self._raid_shield_guilds: set[int] = set()
 
     @property
     def db(self):
@@ -146,6 +162,35 @@ class ModerationCog(commands.Cog):
             f"**Yazar:** {before.author.mention} (<#{before.channel.id}>)\n"
             f"**Önce:** {(before.content or '-')[:250]}\n**Sonra:** {(after.content or '-')[:250]}",
         )
+
+    @commands.Cog.listener()
+    async def on_member_join(self, member: discord.Member) -> None:
+        guild = member.guild
+        cfg = self.db.get_guild_config(guild.id)
+        if not cfg:
+            return
+        now = time.monotonic()
+        self._join_history[guild.id].append(now)
+        triggered, count = evaluate_raid_spike(
+            self._join_history[guild.id],
+            cfg.get("security_level", "medium"),
+            now=now,
+        )
+        if triggered and guild.id not in self._raid_shield_guilds:
+            self._raid_shield_guilds.add(guild.id)
+            try:
+                await guild.edit(
+                    verification_level=discord.VerificationLevel.high,
+                    reason=f"Astra Anti-Raid Kalkanı: 12 sn içinde {count} giriş",
+                )
+            except (discord.HTTPException, TypeError):
+                pass
+            await self._log(
+                guild,
+                "🚨 Anti-Raid Kalkanı Otomatik Devrede",
+                f"Son `12` saniye içinde **`{count}`** yeni hesap girişi algılandı.\n"
+                "Sunucu doğrulama seviyesi yükseltildi. Kapatmak için `/mod raid-kalkan durum:kapali` kullanın.",
+            )
 
     @commands.Cog.listener()
     async def on_member_ban(self, guild: discord.Guild, user: discord.User) -> None:
@@ -242,6 +287,36 @@ class ModerationCog(commands.Cog):
         overwrite.send_messages = None
         await interaction.channel.set_permissions(interaction.guild.default_role, overwrite=overwrite, reason=f"Kanal kilidi açıldı: {interaction.user}")
         await interaction.response.send_message("🔓 Kanal kilidi açıldı.")
+
+    @mod_group.command(name="raid-kalkan", description="Sunucu Anti-Raid koruma kalkanını manuel olarak açar veya kapatır.")
+    @app_commands.choices(
+        durum=[
+            app_commands.Choice(name="🛡️ Açık (Yüksek Doğrulama Kilidi)", value="acik"),
+            app_commands.Choice(name="🟢 Kapalı (Normal Akış)", value="kapali"),
+        ]
+    )
+    @app_commands.checks.has_permissions(manage_guild=True)
+    async def raid_kalkan(self, interaction: discord.Interaction, durum: str) -> None:
+        guild = interaction.guild
+        if guild is None:
+            return
+        enable = durum == "acik"
+        if enable:
+            self._raid_shield_guilds.add(guild.id)
+            target_level = discord.VerificationLevel.high
+        else:
+            self._raid_shield_guilds.discard(guild.id)
+            self._join_history[guild.id].clear()
+            target_level = discord.VerificationLevel.medium
+
+        try:
+            await guild.edit(verification_level=target_level, reason=f"Astra Raid Kalkanı ({durum}): {interaction.user}")
+        except (discord.HTTPException, TypeError):
+            pass
+
+        label = "🛡️ **AKTİF** (Doğrulama seviyesi yükseltildi)" if enable else "🟢 **DEVRE DIŞI** (Normal akışa dönüldü)"
+        await interaction.response.send_message(f"🚨 Anti-Raid Kalkanı durumu: {label}")
+        await self._log(guild, "🚨 Raid Kalkanı Güncellendi", f"Yetkili: {interaction.user.mention} → {label}")
 
 
 async def setup(bot: commands.Bot) -> None:

@@ -383,7 +383,7 @@
           <span class="badge">Uygulama Adı: astra</span>
           <span class="badge">Sahiplik: tkod._</span>
           <span class="badge">Çekirdek: discord.py 2.7.1 + SQLite</span>
-          <span class="badge">12 Slash Komutu · 5 Monolith Ink Teması</span>
+          <span class="badge">21 Slash Komutu + Sağ Tık Yer İmi · 5 Monolith Ink Teması</span>
         </div>
         <div class="btn-row">
           <a class="cta-btn primary" href="#portal-fill">Developer Portal Bilgilerini Doldur</a>
@@ -634,7 +634,7 @@
           <tr>
             <td><code>/astra-ayar</code></td>
             <td>Kurucu Üye</td>
-            <td>Kurulum sonrasında güvenlik seviyesini, marka temasını, özel ses odasını, loglamayı veya karşılama mesajını canlı günceller.</td>
+            <td>Kurulum sonrasında güvenlik seviyesini, marka temasını, vitrin yıldız eşiğini (<code>yildiz_esigi</code>), özel ses odasını, loglamayı veya karşılama mesajını canlı günceller.</td>
           </tr>
           <tr>
             <td><code>/panelleri-yenile</code></td>
@@ -642,24 +642,54 @@
             <td><code>#kurallar</code>, <code>#dogrulama</code>, <code>#rol-secimi</code> ve <code>#destek-bilet</code> kalıcı buton panellerini onarır.</td>
           </tr>
           <tr>
-            <td><code>/duyuru</code></td>
-            <td>Sunucuyu Yönet</td>
-            <td>Seçili <code>Monolith Ink</code> 16:9 banner görseliyle resmi topluluk duyurusu yayınlar.</td>
+            <td><code>/tesekkur</code> · <code>/liderlik</code></td>
+            <td>Tüm Üyeler</td>
+            <td>Yardımcı olan üyelere <code>+1 İtibar</code> kazandırır (spam korumalı), katkı liderlik tablosunu gösterir ve <code>10</code> itibara ulaşanları otomatik <code>★ Astra VIP</code> rolüne terfi ettirir.</td>
           </tr>
           <tr>
-            <td><code>/anket</code></td>
+            <td><code>/cozuldu</code></td>
+            <td>Konu Sahibi / Moderatör</td>
+            <td>Yardım alt başlığını (Thread) <code>[ÇÖZÜLDÜ]</code> olarak işaretleyip arşivler ve çözüm sunan üyeye otomatik <code>+2 İtibar</code> verir.</td>
+          </tr>
+          <tr>
+            <td><code>/oneri</code> · <code>/oneri-durum</code></td>
+            <td>Tüm Üyeler / Yönetici</td>
+            <td>Kalıcı <code>👍 / 👎</code> oylama butonlu ve otomatik tartışma başlıklı öneri kartı açar; yetkililer <code>İnceleniyor / Onaylandı / Uygulandı / Reddedildi</code> durumlarını günceller.</td>
+          </tr>
+          <tr>
+            <td><code>⭐ Vitrin (Starboard)</code></td>
+            <td>Otomatik Kürasyon</td>
+            <td>Eşik kadar (varsayılan <code>3</code>) <code>⭐</code> veya <code>🌻</code> tepkisi alan değerli kod ve tasarımları görseliyle otomatik <code>#proje-vitrini</code> kanalına taşır.</td>
+          </tr>
+          <tr>
+            <td><code>/ses ...</code> + Oda Paneli</td>
+            <td>Geçici Oda Sahibi</td>
+            <td><code>kilitle</code>, <code>ac</code>, <code>ad</code>, <code>limit</code>, <code>devret</code> alt komutları ve geçici ses odası sohbetine otomatik gönderilen kalıcı butonlu kontrol kartı.</td>
+          </tr>
+          <tr>
+            <td><code>/etiket ...</code></td>
+            <td>Tüm Üyeler / Moderatör</td>
+            <td><code>goster</code> (otomatik tamamlamalı), <code>liste</code>, <code>ekle</code>, <code>sil</code> ile sık kullanılan teknik rehber ve kod kartlarını bilgi bankasında saklar.</td>
+          </tr>
+          <tr>
+            <td><code>/hatirlat</code> · <code>📌 Yer İmi</code></td>
             <td>Tüm Üyeler</td>
-            <td>2–4 seçenekli, bot yeniden başlasa da çalışan SQLite destekli canlı buton oylaması başlatır.</td>
+            <td>SQLite kalıcı zamanlayıcı (<code>/hatirlat 45dk ...</code>, <code>/hatirlatmalarim</code>) ve herhangi bir mesaja sağ tıklayıp <code>Apps → 📌 Yer İmine Ekle</code> ile DM arşivleme.</td>
+          </tr>
+          <tr>
+            <td><code>/duyuru</code> · <code>/anket</code></td>
+            <td>Yönetici / Tüm Üyeler</td>
+            <td><code>Monolith Ink</code> 16:9 banner görselli resmi duyuru ve SQLite destekli canlı bar grafikli buton oylaması.</td>
           </tr>
           <tr>
             <td><code>/sunucu-bilgi</code> · <code>/profil</code></td>
             <td>Tüm Üyeler</td>
-            <td>Monolith Ink sunucu kartını veya üyenin rollerini ve moderasyon uyarı sayısını gösterir.</td>
+            <td>Sunucu kartını veya üyenin İtibar puanını, çözdüğü konuları, vitrin yıldızlarını, rollerini ve uyarı sayısını gösterir.</td>
           </tr>
           <tr>
-            <td><code>/mod ...</code></td>
+            <td><code>/mod ...</code> + Anti-Raid</td>
             <td>Moderatör / Yönetici</td>
-            <td><code>uyar</code>, <code>uyarilar</code>, <code>temizle</code>, <code>sustur</code>, <code>at</code>, <code>yasakla</code>, <code>yavas-mod</code>, <code>kilitle</code>, <code>kilit-ac</code> alt komutları.</td>
+            <td><code>uyar</code>, <code>uyarilar</code>, <code>temizle</code>, <code>sustur</code>, <code>at</code>, <code>yasakla</code>, <code>yavas-mod</code>, <code>kilitle</code>, <code>kilit-ac</code>, <code>raid-kalkan</code> ve ani toplu girişlerde otomatik Anti-Raid koruması.</td>
           </tr>
         </tbody>
       </table>

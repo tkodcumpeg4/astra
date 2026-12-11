@@ -9,7 +9,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from ..config import get_theme_banner_path, get_theme_color, get_theme_icon_path
-from ..views.persistent import PollView, format_poll_embed
+from ..views.persistent import PollView, TempVoiceControlView, format_poll_embed
 
 
 class ServeCog(commands.Cog):
@@ -142,6 +142,16 @@ class ServeCog(commands.Cog):
                 )
                 self.db.add_temp_voice(temp_room.id, guild.id, member.id)
                 await member.move_to(temp_room, reason="Geçici ses odasına taşındı")
+                if hasattr(temp_room, "send"):
+                    ctrl_embed = discord.Embed(
+                        title=f"🎛️ {member.display_name} — Özel Ses Odası Kontrolü",
+                        description="Aşağıdaki butonlarla veya `/ses` komutlarıyla odanı kilitleyebilir, adını ve kişi limitini değiştirebilirsin.",
+                        color=get_theme_color(cfg.get("brand_theme", "monolith_dark")),
+                    )
+                    try:
+                        await temp_room.send(content=member.mention, embed=ctrl_embed, view=TempVoiceControlView(db=self.db))
+                    except discord.HTTPException:
+                        pass
             except discord.HTTPException:
                 pass
 
@@ -178,6 +188,7 @@ class ServeCog(commands.Cog):
         cfg = self.db.get_guild_config(guild.id) or {}
         theme = cfg.get("brand_theme", "monolith_dark")
         warns = self.db.get_warnings(guild.id, target.id)
+        stats = self.db.get_member_stats(guild.id, target.id)
         roles = [r.mention for r in getattr(target, "roles", []) if r != guild.default_role]
 
         embed = discord.Embed(
@@ -185,7 +196,9 @@ class ServeCog(commands.Cog):
             color=get_theme_color(theme),
         )
         embed.add_field(name="Kullanıcı ID", value=f"`{target.id}`", inline=True)
-        embed.add_field(name="Uyarı Sayısı", value=f"`{len(warns)}`", inline=True)
+        embed.add_field(name="🤝 İtibar", value=f"`{stats['reputation']}`", inline=True)
+        embed.add_field(name="✅ Çözümler / ⭐ Vitrin", value=f"`{stats['solutions']}` / `{stats['stars']}`", inline=True)
+        embed.add_field(name="⚠️ Uyarı Sayısı", value=f"`{len(warns)}`", inline=True)
         embed.add_field(name="Roller", value=" ".join(roles[:10]) or "Yok", inline=False)
         await interaction.response.send_message(embed=embed)
 
@@ -283,12 +296,17 @@ class ServeCog(commands.Cog):
         )
         embed.add_field(
             name="🌻 Topluluk Hizmetleri (Serve)",
-            value="`/sunucu-bilgi` • `/profil` • `/duyuru` • `/anket` • Otomatik Karşılama • Doğrulama • Rol Seçimi • Ticket • Geçici Ses Odaları",
+            value="`/sunucu-bilgi` • `/profil` • `/duyuru` • `/anket` • `/tesekkur` • `/liderlik` • `/oneri` • `/oneri-durum` • `/cozuldu`",
             inline=False,
         )
         embed.add_field(
-            name="🛡️ Moderasyon & Güvenlik",
-            value="`/mod uyar` • `/mod uyarilar` • `/mod temizle` • `/mod sustur` • `/mod at` • `/mod yasakla` • `/mod yavas-mod` • `/mod kilitle` • `/mod kilit-ac`",
+            name="🎛️ Üretici Araçları & Ses Kontrolü",
+            value="`/ses kilitle|ac|ad|limit|devret` • `/etiket goster|ekle|sil|liste` • `/hatirlat` • `/hatirlatmalarim` • Sağ Tık: `📌 Yer İmine Ekle` • `⭐` Vitrin Kürasyonu",
+            inline=False,
+        )
+        embed.add_field(
+            name="🛡️ Moderasyon & Anti-Raid",
+            value="`/mod uyar` • `/mod uyarilar` • `/mod temizle` • `/mod sustur` • `/mod at` • `/mod yasakla` • `/mod yavas-mod` • `/mod kilitle` • `/mod kilit-ac` • `/mod raid-kalkan`",
             inline=False,
         )
         await interaction.response.send_message(embed=embed, ephemeral=True)

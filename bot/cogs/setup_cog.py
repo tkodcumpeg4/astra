@@ -274,6 +274,7 @@ class SetupCog(commands.Cog):
         karsilama_mesaji: Optional[str] = None,
         ozel_ses: Optional[bool] = None,
         loglama: Optional[bool] = None,
+        yildiz_esigi: Optional[app_commands.Range[int, 1, 25]] = None,
     ) -> None:
         guild = interaction.guild
         if guild is None:
@@ -293,10 +294,14 @@ class SetupCog(commands.Cog):
             cfg["enable_voice_generator"] = int(ozel_ses)
         if loglama is not None:
             cfg["enable_logging"] = int(loglama)
+        if yildiz_esigi is not None:
+            cfg["starboard_threshold"] = int(yildiz_esigi)
 
         updated = self.db.upsert_guild_config(guild.id, cfg, founder_id=interaction.user.id, mark_completed=False)
         await interaction.response.send_message(
-            f"✅ Canlı ayarlar güncellendi: Güvenlik=`{updated['security_level']}`, Tema=`{updated['brand_theme']}`, Özel Ses=`{bool(updated['enable_voice_generator'])}`, Loglama=`{bool(updated['enable_logging'])}`",
+            f"✅ Canlı ayarlar güncellendi: Güvenlik=`{updated['security_level']}`, Tema=`{updated['brand_theme']}`, "
+            f"Özel Ses=`{bool(updated['enable_voice_generator'])}`, Loglama=`{bool(updated['enable_logging'])}`, "
+            f"Vitrin Yıldız Eşiği=`⭐ {updated['starboard_threshold']}`",
             ephemeral=True,
         )
 

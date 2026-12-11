@@ -9,7 +9,8 @@ from unittest.mock import AsyncMock
 
 import discord
 
-from bot.cogs.moderation_cog import ModerationCog, evaluate_message_policy
+from bot.cogs.community_cog import CommunityCog, parse_duration_seconds
+from bot.cogs.moderation_cog import ModerationCog, evaluate_message_policy, evaluate_raid_spike
 from bot.cogs.serve_cog import ServeCog
 from bot.cogs.setup_cog import SetupCog
 from bot.config import is_founder
@@ -17,6 +18,8 @@ from bot.database import AstraDatabase
 from bot.provisioner import GuildProvisioner, format_blueprint_preview
 from bot.templates import SetupParams, build_server_blueprint
 from bot.views.persistent import (
+    SuggestionVoteView,
+    TempVoiceControlView,
     TicketControlView,
     VerificationView,
     create_ticket_channel,
@@ -61,8 +64,17 @@ class FakeMessage:
         self.mentions = []
         self.role_mentions = []
         self.mention_everyone = False
+        self.reactions = []
+        self.jump_url = f"https://discord.com/channels/1001/{getattr(channel, 'id', 0)}/{msg_id}"
         self.deleted = False
         self.edit_count = 0
+        self.created_thread = None
+
+    async def create_thread(self, name: str, auto_archive_duration: int = 1440):
+        thread = FakeChannel(self.channel.guild._next_id(), name, self.channel.guild, kind="thread")
+        self.created_thread = thread
+        self.channel.guild._channels.append(thread)
+        return thread
 
     async def edit(self, **kwargs):
         self.edit_count += 1
@@ -104,9 +116,21 @@ class FakeChannel:
         self.overwrites = overwrites or {}
         self.topic = topic
         self.slowmode_delay = slowmode_delay
+        self.user_limit = 0
+        self.archived = False
+        self.owner_id = None
         self.messages: list[FakeMessage] = []
         self.members: list[FakeMember] = []
         self.deleted = False
+
+    async def set_permissions(self, target, overwrite=None, reason=None, **perms):
+        if overwrite is not None:
+            self.overwrites[target] = overwrite
+        else:
+            cur = self.overwrites.get(target, discord.PermissionOverwrite())
+            for k, v in perms.items():
+                setattr(cur, k, v)
+            self.overwrites[target] = cur
 
     @property
     def mention(self) -> str:
@@ -161,6 +185,15 @@ class FakeMember:
         self.guild_permissions = discord.Permissions(administrator=admin, manage_messages=manage_messages)
         self.moved_to = None
         self.timed_out_until = None
+        self.voice = None
+        self.dms: list[dict] = []
+        self.block_dm = False
+        self.display_avatar = SimpleNamespace(url="https://astra.zorven.app/icon.png")
+
+    async def send(self, content=None, embed=None):
+        if self.block_dm:
+            raise discord.Forbidden(SimpleNamespace(status=403, reason="Forbidden"), "Cannot send messages to this user")
+        self.dms.append({"content": content, "embed": embed})
 
     @property
     def mention(self) -> str:
@@ -479,6 +512,187 @@ class AstraBotTests(unittest.IsolatedAsyncioTestCase):
         assert updated is not None
         embed = format_poll_embed(updated, "monolith_dark")
         self.assertIn("100%", embed.description)
+
+    async def test_reputation_vip_milestone_and_thread_solver(self):
+        params = SetupParams(preset="tech_dev", security_level="medium")
+        await self.provisioner.execute(self.guild, params, self.db, operator_id=self.founder.id)
+
+        fake_tree = SimpleNamespace(add_command=lambda *a, **k: None, remove_command=lambda *a, **k: None)
+        bot = SimpleNamespace(db=self.db, tree=fake_tree, get_guild=lambda gid: self.guild)
+        comm = CommunityCog(bot)  # type: ignore[arg-type]
+        helper = FakeMember(666, "HelperDev", self.guild)
+
+        # Self-thank is blocked
+        self_inter = FakeInteraction(self.guild, self.member, client=bot)
+        await comm.tesekkur.callback(comm, self_inter, uye=self.member, sebep="Kendime")
+        self.assertEqual(self.db.get_member_stats(self.guild.id, self.member.id)["reputation"], 0)
+
+        # Valid kudos awards +1 rep and enforces cooldown for same giver -> receiver pair
+        k1 = FakeInteraction(self.guild, self.member, client=bot)
+        await comm.tesekkur.callback(comm, k1, uye=helper, sebep="Asyncio hatasını çözdü")
+        self.assertEqual(self.db.get_member_stats(self.guild.id, helper.id)["reputation"], 1)
+
+        k_cool = FakeInteraction(self.guild, self.member, client=bot)
+        await comm.tesekkur.callback(comm, k_cool, uye=helper, sebep="Tekrar")
+        self.assertEqual(self.db.get_member_stats(self.guild.id, helper.id)["reputation"], 1)
+        self.assertIn("beklemelisin", k_cool.response.messages[0]["content"])
+
+        # Seed reputation to 8, then solve a help thread (+2 rep -> hits 10 VIP milestone!)
+        self.db.add_reputation(self.guild.id, self.founder.id, helper.id, amount=7, source="seed", reason="Önceki katkılar")
+        help_thread = FakeChannel(self.guild._next_id(), "SQLite kilit hatası", self.guild, kind="thread")
+        help_thread.owner_id = self.member.id
+        self.guild._channels.append(help_thread)
+
+        solve_inter = FakeInteraction(self.guild, self.member, channel=help_thread, client=bot)
+        await comm.cozuldu.callback(comm, solve_inter, yardimci=helper, ozet="WAL modu aktif edildi.")
+        self.assertTrue(help_thread.archived)
+        self.assertTrue(help_thread.name.startswith("[ÇÖZÜLDÜ]"))
+
+        stats = self.db.get_member_stats(self.guild.id, helper.id)
+        self.assertEqual(stats["reputation"], 10)
+        self.assertEqual(stats["solutions"], 1)
+
+        vip_role = self.guild.get_role(self.db.get_provisioned_id(self.guild.id, "role", "vip"))
+        self.assertIn(vip_role, helper.roles)
+
+        # Leaderboard lists helper at #1
+        lb_inter = FakeInteraction(self.guild, self.member, client=bot)
+        await comm.liderlik.callback(comm, lb_inter)
+        self.assertIn(str(helper.id), lb_inter.response.messages[0]["embed"].description)
+
+    async def test_starboard_suggestions_tags_reminders_bookmark_and_raid(self):
+        params = SetupParams(preset="community", security_level="high")
+        await self.provisioner.execute(self.guild, params, self.db, operator_id=self.founder.id)
+
+        fake_tree = SimpleNamespace(add_command=lambda *a, **k: None, remove_command=lambda *a, **k: None)
+        bot = SimpleNamespace(
+            db=self.db,
+            tree=fake_tree,
+            get_guild=lambda gid: self.guild if gid == self.guild.id else None,
+            get_channel=self.guild.get_channel,
+            get_user=lambda uid: self.member if uid == self.member.id else None,
+        )
+        comm = CommunityCog(bot)  # type: ignore[arg-type]
+
+        # 1. Starboard curation (ignores self-star, posts at 3 external stars, edits on 4th)
+        gen_ch = self.guild.get_channel(self.db.get_provisioned_id(self.guild.id, "channel", "general"))
+        showcase_ch = self.guild.get_channel(self.db.get_provisioned_id(self.guild.id, "channel", "showcase"))
+        post = FakeMessage(7001, self.member, gen_ch, content="Yeni Monolith Ink pixel shader!")
+        gen_ch.messages.append(post)
+
+        u1 = FakeMember(101, "U1", self.guild)
+        u2 = FakeMember(102, "U2", self.guild)
+        u3 = FakeMember(103, "U3", self.guild)
+        u4 = FakeMember(104, "U4", self.guild)
+
+        class _FakeReaction:
+            def __init__(self, emoji, reactors):
+                self.emoji = emoji
+                self._reactors = reactors
+                self.count = len(reactors)
+
+            def users(self):
+                return _HistoryIter(self._reactors)
+
+        # Only author + 2 others = 2 valid stars (< 3 threshold -> not posted)
+        post.reactions = [_FakeReaction("⭐", [self.member, u1, u2])]
+        payload = SimpleNamespace(guild_id=self.guild.id, channel_id=gen_ch.id, message_id=post.id, user_id=u2.id, emoji="⭐")
+        await comm.on_raw_reaction_add(payload)  # type: ignore[arg-type]
+        self.assertEqual(len(showcase_ch.messages), 0)
+
+        # 3rd external star triggers showcase post
+        post.reactions = [_FakeReaction("⭐", [self.member, u1, u2, u3])]
+        payload.user_id = u3.id
+        await comm.on_raw_reaction_add(payload)  # type: ignore[arg-type]
+        self.assertEqual(len(showcase_ch.messages), 1)
+        self.assertIn("3 Yıldız", showcase_ch.messages[0].embed.title)
+
+        # 4th external star updates existing showcase card instead of duplicating
+        post.reactions = [_FakeReaction("⭐", [self.member, u1, u2, u3, u4])]
+        payload.user_id = u4.id
+        await comm.on_raw_reaction_add(payload)  # type: ignore[arg-type]
+        self.assertEqual(len(showcase_ch.messages), 1)
+        self.assertIn("4 Yıldız", showcase_ch.messages[0].embed.title)
+
+        # 2. Suggestions + Voting + Auto-Thread + Staff Status Update
+        ideas_ch = self.guild.get_channel(self.db.get_provisioned_id(self.guild.id, "channel", "ideas"))
+        sug_inter = FakeInteraction(self.guild, self.member, channel=gen_ch, client=bot)
+        await comm.oneri.callback(comm, sug_inter, baslik="Haftalık Code Jam", detay="Her cumartesi 2 saatlik mini hackathon yapalım.")
+        self.assertEqual(len(ideas_ch.messages), 1)
+        sug_msg = ideas_ch.messages[0]
+        self.assertIsNotNone(sug_msg.created_thread)
+
+        vote_view = SuggestionVoteView(db=self.db)
+        v_inter = FakeInteraction(self.guild, u1, channel=ideas_ch, message=sug_msg, client=bot)
+        await vote_view.btn_up.callback(v_inter)
+        sug_data = self.db.get_suggestion_by_message(sug_msg.id)
+        self.assertEqual(len(sug_data["upvotes"]), 2)
+
+        st_inter = FakeInteraction(self.guild, self.founder, channel=ideas_ch, client=bot)
+        await comm.oneri_durum.callback(comm, st_inter, no=sug_data["suggestion_id"], durum="approved", notu="Bu hafta başlıyoruz!")
+        self.assertIn("Onaylandı", sug_msg.embed.fields[1].value)
+
+        # 3. Knowledge Base Tags & Duration / Reminders
+        t_add = FakeInteraction(self.guild, self.founder, channel=gen_ch, client=bot)
+        await comm.etiket_ekle.callback(comm, t_add, ad="warp", baslik="Cloudflare WARP Kurulumu", icerik="WARP tam tünel modunu açın.")
+        t_show = FakeInteraction(self.guild, self.member, channel=gen_ch, client=bot)
+        await comm.etiket_goster.callback(comm, t_show, ad="warp", hedef=u1)
+        self.assertIn("Cloudflare WARP", t_show.response.messages[0]["embed"].title)
+        self.assertEqual(self.db.get_tag(self.guild.id, "warp")["uses"], 1)
+
+        self.assertEqual(parse_duration_seconds("1sa30dk"), 5400)
+        self.assertEqual(parse_duration_seconds("45m"), 2700)
+        self.assertIsNone(parse_duration_seconds("3s"))  # < 10s rejected
+        rem_id = self.db.create_reminder(self.guild.id, gen_ch.id, self.member.id, "PR kontrol et", due_at=100)
+        due = self.db.pop_due_reminders(now_ts=150)
+        self.assertEqual(len(due), 1)
+        self.assertEqual(due[0]["reminder_id"], rem_id)
+        self.assertEqual(len(self.db.pop_due_reminders(now_ts=150)), 0)
+
+        # 4. Bookmark Context Menu (DM success + closed-DM ephemeral fallback)
+        bm_inter = FakeInteraction(self.guild, self.member, channel=gen_ch, client=bot)
+        await comm.bookmark_context_menu(bm_inter, post)  # type: ignore[arg-type]
+        self.assertEqual(len(self.member.dms), 1)
+
+        self.member.block_dm = True
+        bm_closed = FakeInteraction(self.guild, self.member, channel=gen_ch, client=bot)
+        await comm.bookmark_context_menu(bm_closed, post)  # type: ignore[arg-type]
+        self.assertTrue(bm_closed.response.messages[0]["ephemeral"])
+        self.assertIsNotNone(bm_closed.response.messages[0]["embed"])
+
+        # 5. VoiceMaster room controls & Anti-Raid Join-Spike Shield
+        serve = ServeCog(bot)  # type: ignore[arg-type]
+        creator = self.guild.get_channel(self.db.get_provisioned_id(self.guild.id, "channel", "voice_creator"))
+        await serve.on_voice_state_update(self.member, SimpleNamespace(channel=None), SimpleNamespace(channel=creator))
+        temp_vc = self.member.moved_to
+        assert temp_vc is not None
+        self.member.voice = SimpleNamespace(channel=temp_vc)
+        # Control card was sent automatically inside temp voice channel
+        self.assertEqual(len(temp_vc.messages), 1)
+
+        vc_ctrl = TempVoiceControlView(db=self.db)
+        lock_inter = FakeInteraction(self.guild, self.member, channel=temp_vc, client=bot)
+        await vc_ctrl.lock_room.callback(lock_inter)
+        member_role = self.guild.get_role(self.db.get_provisioned_id(self.guild.id, "role", "member"))
+        self.assertFalse(temp_vc.overwrites[member_role].connect)
+
+        lim_inter = FakeInteraction(self.guild, self.member, channel=temp_vc, client=bot)
+        await comm.ses_limit.callback(comm, lim_inter, kisi=4)
+        self.assertEqual(temp_vc.user_limit, 4)
+
+        # Anti-Raid detector triggers on 5 joins within 12s under high security
+        is_spike, cnt = evaluate_raid_spike([10.0, 11.0, 12.0, 13.0, 14.0], "high", now=14.5)
+        self.assertTrue(is_spike)
+        self.assertEqual(cnt, 5)
+        mod = ModerationCog(bot)  # type: ignore[arg-type]
+        for idx in range(5):
+            raider = FakeMember(8000 + idx, f"Raider{idx}", self.guild)
+            await mod.on_member_join(raider)  # type: ignore[arg-type]
+        self.assertIn(self.guild.id, mod._raid_shield_guilds)
+
+        off_inter = FakeInteraction(self.guild, self.founder, channel=gen_ch, client=bot)
+        await mod.raid_kalkan.callback(mod, off_inter, durum="kapali")
+        self.assertNotIn(self.guild.id, mod._raid_shield_guilds)
 
 
 if __name__ == "__main__":

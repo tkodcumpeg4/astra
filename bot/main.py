@@ -32,6 +32,8 @@ from .templates import (
 from .views.persistent import (
     PollView,
     RoleSelectionView,
+    SuggestionVoteView,
+    TempVoiceControlView,
     TicketControlView,
     TicketLauncherView,
     VerificationView,
@@ -41,6 +43,7 @@ COGS = (
     "bot.cogs.setup_cog",
     "bot.cogs.serve_cog",
     "bot.cogs.moderation_cog",
+    "bot.cogs.community_cog",
 )
 
 
@@ -88,6 +91,8 @@ class AstraBot(commands.Bot):
         self.add_view(TicketLauncherView(db=self.db))
         self.add_view(TicketControlView(db=self.db))
         self.add_view(PollView(db=self.db))
+        self.add_view(SuggestionVoteView(db=self.db))
+        self.add_view(TempVoiceControlView(db=self.db))
 
         for ext in COGS:
             await self.load_extension(ext)
@@ -162,14 +167,17 @@ async def _run_self_check() -> int:
         bot.add_view(TicketLauncherView(db=bot.db))
         bot.add_view(TicketControlView(db=bot.db))
         bot.add_view(PollView(db=bot.db))
+        bot.add_view(SuggestionVoteView(db=bot.db))
+        bot.add_view(TempVoiceControlView(db=bot.db))
         for ext in COGS:
             await bot.load_extension(ext)
 
         cmds = sorted(c.name for c in bot.tree.get_commands())
+        ctx_menus = sorted(c.name for c in bot.tree.get_commands(type=discord.AppCommandType.message))
         print(
             f"[OK] Self-check passed: discord.py={discord.__version__}, "
             f"themes={len(MONOLITH_THEMES)} (icons & banners verified), "
-            f"cogs={len(bot.cogs)}, top_commands={cmds}"
+            f"cogs={len(bot.cogs)}, top_commands={len(cmds)} {cmds}, context_menus={ctx_menus}"
         )
         return 0
     finally:
